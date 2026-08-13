@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SinoRus Neural OS · Demo Access</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+  .bg-orbs { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .bg-orbs::before, .bg-orbs::after {
+    content: ''; position: absolute; width: 500px; height: 500px; border-radius: 50%;
+    background: rgba(255,255,255,0.1); filter: blur(80px);
+  }
+  .bg-orbs::before { top: -100px; left: -100px; animation: float 20s infinite; }
+  .bg-orbs::after { bottom: -100px; right: -100px; animation: float 25s infinite reverse; }
+  @keyframes float { 0%,100%{transform:translate(0,0)} 50%{transform:translate(100px,50px)} }
+  
+  .login-container {
+    background: rgba(255,255,255,0.98);
+    backdrop-filter: blur(20px);
+    border-radius: 24px;
+    padding: 48px;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    position: relative;
+    z-index: 1;
+    animation: slideUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes slideUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+  
+  .logo {
+    width: 72px; height: 72px;
+    background: linear-gradient(135deg, #007AFF, #BF5AF2);
+    border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 24px;
+    box-shadow: 0 8px 24px rgba(0,122,255,0.3);
+    animation: pulse 3s infinite;
+  }
+  @keyframes pulse { 0%,100%{box-shadow:0 8px 24px rgba(0,122,255,0.3)} 50%{box-shadow:0 8px 32px rgba(0,122,255,0.5)} }
+  .logo svg { width: 36px; height: 36px; }
+  
+  h1 {
+    font-size: 26px; font-weight: 800; text-align: center; margin-bottom: 8px;
+    background: linear-gradient(135deg, #007AFF, #BF5AF2);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .subtitle { text-align: center; color: #6E6E73; font-size: 14px; margin-bottom: 32px; }
+  
+  .input-group { margin-bottom: 16px; }
+  label { display: block; font-size: 13px; font-weight: 600; color: #1D1D1F; margin-bottom: 6px; }
+  input {
+    width: 100%; padding: 14px 16px;
+    border: 1.5px solid #E5E5EA; border-radius: 12px;
+    font-size: 15px; font-family: inherit; transition: all 0.2s;
+    background: #FAFAFA;
+  }
+  input:focus { outline: none; border-color: #007AFF; background: white; box-shadow: 0 0 0 4px rgba(0,122,255,0.15); }
+  
+  button {
+    width: 100%; padding: 14px;
+    background: linear-gradient(135deg, #007AFF, #5856D6);
+    color: white; border: none; border-radius: 12px;
+    font-size: 15px; font-weight: 700; cursor: pointer;
+    margin-top: 8px; transition: all 0.2s; font-family: inherit;
+  }
+  button:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,122,255,0.4); }
+  button:active { transform: translateY(0); }
+  
+  .hint { text-align: center; font-size: 12px; color: #8E8E93; margin-top: 20px; line-height: 1.5; }
+  
+  .demo-links { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+  .demo-link {
+    padding: 14px; background: #F5F5F7; border-radius: 12px;
+    text-align: center; font-size: 12px; color: #1D1D1F;
+    text-decoration: none; transition: all 0.2s; cursor: pointer;
+    border: 1.5px solid transparent;
+  }
+  .demo-link:hover { background: #E5E5EA; border-color: #007AFF; transform: translateY(-2px); }
+  .demo-link strong { display: block; font-size: 13px; margin-bottom: 2px; }
+  
+  .error {
+    background: #FEE; color: #C41E1E;
+    padding: 12px; border-radius: 10px; font-size: 13px;
+    margin-bottom: 16px; display: none;
+    border: 1px solid rgba(196,30,30,0.2);
+    animation: shake 0.4s;
+  }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+  
+  .features { margin-top: 24px; padding-top: 20px; border-top: 1px solid #E5E5EA; }
+  .feature { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #6E6E73; margin-bottom: 8px; }
+  .feature-icon {
+    width: 28px; height: 28px;
+    background: rgba(0,122,255,0.1); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; font-size: 14px;
+  }
+  
+  .footer-note {
+    text-align: center; font-size: 11px; color: #AEAEB2;
+    margin-top: 24px; padding-top: 16px; border-top: 1px solid #E5E5EA;
+  }
+</style>
+</head>
+<body>
+  <div class="bg-orbs"></div>
+  
+  <div class="login-container">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="white"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+    </div>
+    <h1>SinoRus Neural OS</h1>
+    <p class="subtitle">Демонстрационный доступ · v5.0</p>
+    
+    <div class="error" id="error">Неверный логин или пароль</div>
+    
+    <div class="input-group">
+      <label>Логин</label>
+      <input type="text" id="username" placeholder="demo" value="demo" autocomplete="username">
+    </div>
+    <div class="input-group">
+      <label>Пароль</label>
+      <input type="password" id="password" placeholder="••••••••" value="sinorus2026" autocomplete="current-password">
+    </div>
+    
+    <button onclick="login()">Войти в систему</button>
+    
+    <div class="demo-links">
+      <div class="demo-link" onclick="quickAccess('app')">
+        <strong>🖥️ Админка</strong>
+        Desktop версия
+      </div>
+      <div class="demo-link" onclick="quickAccess('mobile')">
+        <strong>📱 Мобильное</strong>
+        Для инженеров
+      </div>
+    </div>
+    
+    <p class="hint">🔒 Защищённый доступ · Все действия логируются<br>⏱ Демо-сессия: 30 минут</p>
+    
+    <div class="features">
+      <div class="feature"><div class="feature-icon">🤖</div>AI-прогнозирование отказов (LSTM + XGBoost)</div>
+      <div class="feature"><div class="feature-icon">📊</div>Предиктивная аналитика и what-if</div>
+      <div class="feature"><div class="feature-icon">📱</div>Mobile-first для инженеров в поле</div>
+      <div class="feature"><div class="feature-icon">🔗</div>Интеграция с Битрикс24 и 1С</div>
+      <div class="feature"><div class="feature-icon">🎮</div>Gamification и AI-ассистент</div>
+    </div>
+    
+    <p class="footer-note">© 2026 SinoRus · Neural OS Platform</p>
+  </div>
+
+  <script>
+    // ====== КОНФИГУРАЦИЯ ДОСТУПА ======
+    const VALID_CREDENTIALS = {
+      'demo':    'sinorus2026',
+      'admin':   'admin2026',
+      'partner': 'partner2026',
+      'ceo':     'ceo2026',
+      'investor':'invest2026'
+    };
+    
+    // ====== ГЕНЕРАЦИЯ SESSION ID ======
+    function generateSessionId() {
+      return 'sess_' + Math.random().toString(36).substr(2, 9) + Date.now().toString(36);
+    }
+    
+    // ====== ТРЕКИНГ СОБЫТИЙ ======
+    function trackEvent(event, data = {}) {
+      const payload = {
+        event, data,
+        timestamp: new Date().toISOString(),
+        url: window.location.href,
+        user_agent: navigator.userAgent,
+        screen: `${window.innerWidth}x${window.innerHeight}`,
+        referrer: document.referrer,
+        language: navigator.language
+      };
+      console.log('[Analytics]', payload);
+      const events = JSON.parse(localStorage.getItem('analytics_events') || '[]');
+      events.push(payload);
+      if (events.length > 2000) events.shift();
+      localStorage.setItem('analytics_events', JSON.stringify(events));
+    }
+    
+    // ====== ВХОД ======
+    function login() {
+      const user = document.getElementById('username').value.trim().toLowerCase();
+      const pass = document.getElementById('password').value;
+      const errorEl = document.getElementById('error');
+      
+      if (VALID_CREDENTIALS[user] && VALID_CREDENTIALS[user] === pass) {
+        errorEl.style.display = 'none';
+        const sessionId = generateSessionId();
+        
+        sessionStorage.setItem('auth', 'true');
+        sessionStorage.setItem('user', user);
+        sessionStorage.setItem('session_id', sessionId);
+        sessionStorage.setItem('login_time', new Date().toISOString());
+        sessionStorage.setItem('role', user === 'admin' ? 'admin' : 'demo');
+        sessionStorage.setItem('last_activity', Date.now().toString());
+        
+        trackEvent('login_success', { user, session_id: sessionId });
+        
+        // Плавный переход
+        document.querySelector('.login-container').style.animation = 'slideUp 0.4s reverse';
+        setTimeout(() => { window.location.href = 'app.html'; }, 300);
+      } else {
+        errorEl.style.display = 'block';
+        trackEvent('login_failed', { user, has_password: pass.length > 0 });
+        setTimeout(() => errorEl.style.display = 'none', 3000);
+      }
+    }
+    
+    // ====== БЫСТРЫЙ ДОСТУП ======
+    function quickAccess(target) {
+      const sessionId = generateSessionId();
+      sessionStorage.setItem('auth', 'true');
+      sessionStorage.setItem('user', 'demo');
+      sessionStorage.setItem('session_id', sessionId);
+      sessionStorage.setItem('login_time', new Date().toISOString());
+      sessionStorage.setItem('role', 'demo');
+      sessionStorage.setItem('last_activity', Date.now().toString());
+      trackEvent('quick_access', { target, session_id: sessionId });
+      window.location.href = target + '.html';
+    }
+    
+    // ====== ОБРАБОТЧИКИ КЛАВИШ ======
+    document.getElementById('password').addEventListener('keypress', e => {
+      if (e.key === 'Enter') login();
+    });
+    document.getElementById('username').addEventListener('keypress', e => {
+      if (e.key === 'Enter') document.getElementById('password').focus();
+    });
+    
+    // ====== АВТОФОКУС ======
+    window.addEventListener('load', () => {
+      document.getElementById('username').focus();
+      trackEvent('landing_viewed', {});
+    });
+  </script>
+</body>
+</html>

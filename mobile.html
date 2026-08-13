@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SinoRus Mobile v4.0 · Field Engineer App</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="auth-guard.js"></script>
+<style>
+  :root {
+    --bg: #F5F5F7; --surface: #FFFFFF; --surface-2: #FAFAFA;
+    --text: #1D1D1F; --text-2: #6E6E73; --text-3: #AEAEB2;
+    --border: #E5E5EA; --accent: #007AFF; --green: #30D158;
+    --red: #FF453A; --orange: #FF9F0A; --purple: #BF5AF2; --yellow: #FFD60A;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #000; }
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    min-height: 100vh;
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  /* iPhone 14 Pro Frame */
+  .iphone-frame {
+    width: 393px; height: 852px; background: var(--bg);
+    border-radius: 55px; position: relative; overflow: hidden;
+    box-shadow:
+      0 0 0 2px #1a1a1a,
+      0 0 0 12px #2a2a2a,
+      0 0 0 14px #1a1a1a,
+      0 50px 100px rgba(0,0,0,0.6),
+      0 0 80px rgba(0,122,255,0.15);
+  }
+
+  /* Dynamic Island */
+  .dynamic-island {
+    position: absolute; top: 11px; left: 50%; transform: translateX(-50%);
+    width: 120px; height: 35px; background: #000; border-radius: 20px;
+    z-index: 200; display: flex; align-items: center; justify-content: center;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .dynamic-island.expanded { width: 340px; height: 60px; }
+  .dynamic-island .camera { width: 8px; height: 8px; background: #0a0a0a; border-radius: 50%; border: 1px solid #1a1a1a; }
+
+  /* Status bar */
+  .status-bar {
+    height: 54px; padding: 16px 32px 0; display: flex; justify-content: space-between;
+    align-items: center; font-size: 14px; font-weight: 600;
+    position: relative; z-index: 10;
+  }
+  .status-icons { display: flex; gap: 4px; align-items: center; }
+
+  /* Offline banner */
+  .offline-banner {
+    background: var(--orange); color: white; padding: 6px 16px;
+    font-size: 11px; font-weight: 600; display: none;
+    align-items: center; justify-content: center; gap: 6px;
+  }
+  .offline-banner.show { display: flex; }
+
+  /* App container */
+  .app-container {
+    height: calc(100% - 54px); display: flex; flex-direction: column;
+    background: var(--bg); position: relative;
+  }
+
+  /* Screen */
+  .screen {
+    flex: 1; overflow-y: auto; padding: 16px 20px 100px; display: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .screen.active { display: block; animation: screenIn 0.3s ease; }
+  @keyframes screenIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+
+  /* Tab bar */
+  .tab-bar {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 84px;
+    background: rgba(255,255,255,0.9); backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px); border-top: 1px solid var(--border);
+    display: flex; padding: 8px 0 28px; z-index: 50;
+  }
+  .tab-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    font-size: 10px; font-weight: 500; color: var(--text-3); cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab-item.active { color: var(--accent); }
+  .tab-item:active { transform: scale(0.9); }
+
+  /* Cards */
+  .card {
+    background: var(--surface); border-radius: 16px; padding: 16px;
+    margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    border: 1px solid rgba(0,0,0,0.02);
+  }
+
+  /* Buttons */
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 12px 16px; border-radius: 12px; font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s; border: none; width: 100%;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-secondary { background: var(--surface-2); color: var(--text); }
+  .btn-danger { background: var(--red); color: white; }
+  .btn-ghost { background: transparent; color: var(--accent); width: auto; padding: 8px 0; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px;
+    border-radius: 6px; font-size: 11px; font-weight: 600;
+  }
+  .badge-green { background: rgba(48,209,88,0.15); color: #1B8C3D; }
+  .badge-red { background: rgba(255,69,58,0.15); color: #C41E1E; }
+  .badge-orange { background: rgba(255,159,10,0.15); color: #B56E00; }
+  .badge-blue { background: rgba(0,122,255,0.15); color: #0051D5; }
+  .badge-purple { background: rgba(191,90,242,0.15); color: #7D3BA8; }
+
+  /* Pull to refresh */
+  .pull-indicator {
+    text-align: center; padding: 12px; color: var(--text-3); font-size: 12px;
+    display: none; align-items: center; justify-content: center; gap: 6px;
+  }
+  .pull-indicator.show { display: flex; }
+  .pull-indicator.spinning i { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Task card */
+  .task-card {
+    background: var(--surface); border-radius: 14px; padding: 14px;
+    margin-bottom: 10px; border-left: 4px solid var(--accent);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .task-card:active { transform: scale(0.98); }
+  .task-card.urgent { border-left-color: var(--red); }
+  .task-card.in-progress { border-left-color: var(--orange); }
+  .task-card.done { border-left-color: var(--green); opacity: 0.7; }
+
+  /* QR Scanner */
+  .scanner-overlay {
+    position: absolute; inset: 0; background: rgba(0,0,0,0.95); z-index: 100;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .scanner-overlay.show { display: flex; animation: fadeIn 0.3s; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .scanner-frame {
+    width: 260px; height: 260px; border: 3px solid var(--accent);
+    border-radius: 20px; position: relative; overflow: hidden;
+    box-shadow: 0 0 40px rgba(0,122,255,0.3);
+  }
+  .scanner-frame::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--accent); animation: scan 2s ease-in-out infinite;
+    box-shadow: 0 0 20px var(--accent);
+  }
+  @keyframes scan { 0%, 100% { top: 0; } 50% { top: calc(100% - 3px); } }
+
+  /* Photo preview */
+  .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .photo-item {
+    aspect-ratio: 1; background: var(--surface-2); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    position: relative; overflow: hidden;
+  }
+  .photo-item img { width: 100%; height: 100%; object-fit: cover; }
+  .photo-add { border: 2px dashed var(--border); }
+
+  /* Sync indicator */
+  .sync-indicator {
+    position: absolute; top: 60px; right: 20px; background: var(--surface);
+    padding: 8px 12px; border-radius: 20px; font-size: 11px; font-weight: 600;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1); display: none; align-items: center;
+    gap: 6px; z-index: 50; border: 1px solid var(--border);
+  }
+  .sync-indicator.show { display: flex; animation: slideIn 0.3s; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Progress ring */
+  .progress { height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
+  .progress-bar { height: 100%; border-radius: 3px; transition: width 0.6s; }
+
+  /* Biometric auth */
+  .biometric-screen {
+    position: absolute; inset: 0; background: linear-gradient(135deg, #000 0%, #1a1a2e 100%);
+    z-index: 300; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; color: white;
+  }
+  .biometric-screen.hidden { display: none; }
+  .face-id-icon {
+    width: 120px; height: 120px; border-radius: 30px;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 32px; box-shadow: 0 20px 60px rgba(0,122,255,0.4);
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+  /* Push notification */
+  .push-notification {
+    position: absolute; top: 60px; left: 16px; right: 16px;
+    background: rgba(255,255,255,0.95); backdrop-filter: blur(20px);
+    border-radius: 16px; padding: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    z-index: 150; display: none; animation: pushIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .push-notification.show { display: flex; gap: 10px; align-items: flex-start; }
+  @keyframes pushIn { from { opacity: 0; transform: translateY(-40px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Achievement */
+  .achievement {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    background: linear-gradient(135deg, var(--yellow), var(--orange));
+    color: white; padding: 24px; border-radius: 24px; text-align: center;
+    z-index: 200; display: none; box-shadow: 0 20px 60px rgba(255,159,10,0.4);
+    animation: achieveIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .achievement.show { display: block; }
+  @keyframes achieveIn { from { opacity: 0; transform: translate(-50%, -50%) scale(0.5); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+
+  /* Divider */
+  .divider { height: 1px; background: var(--border); margin: 12px 0; }
+
+  /* Dot */
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .dot-green { background: var(--green); box-shadow: 0 0 0 3px rgba(48,209,88,0.2); }
+
+  /* Voice button */
+  .voice-btn {
+    width: 64px; height: 64px; border-radius: 50%; background: var(--red);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    box-shadow: 0 8px 24px rgba(255,69,58,0.4); transition: all 0.2s;
+  }
+  .voice-btn:active { transform: scale(0.9); }
+  .voice-btn.recording { animation: pulseVoice 1.5s infinite; }
+  @keyframes pulseVoice {
+    0%, 100% { box-shadow: 0 8px 24px rgba(255,69,58,0.4); }
+    50% { box-shadow: 0 8px 24px rgba(255,69,58,0.8), 0 0 0 20px rgba(255,69,58,0.1); }
+  }
+
+  /* Live indicator */
+  .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; animation: livePulse 2s infinite; }
+  @keyframes livePulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(48,209,88,0.7); }
+    50% { box-shadow: 0 0 0 6px rgba(48,209,88,0); }
+  }
+
+  /* Onboarding */
+  .onboarding {
+    position: absolute; inset: 0; background: linear-gradient(135deg, var(--accent) 0%, var(--purple) 100%);
+    z-index: 400; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; color: white; padding: 40px; text-align: center;
+  }
+  .onboarding.hidden { display: none; }
+  .onboarding-dots { display: flex; gap: 8px; margin-top: 24px; }
+  .onboarding-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.4); }
+  .onboarding-dot.active { background: white; width: 24px; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<div class="iphone-frame">
+  <!-- Dynamic Island -->
+  <div class="dynamic-island" id="dynamic-island">
+    <div class="camera"></div>
+  </div>
+
+  <!-- Status bar -->
+  <div class="status-bar">
+    <span>9:41</span>
+    <div class="status-icons">
+      <span id="network-status" class="text-[10px] font-semibold">5G</span>
+      <i data-lucide="signal" class="w-4 h-4"></i>
+      <i data-lucide="wifi" class="w-4 h-4"></i>
+      <i data-lucide="battery-full" class="w-4 h-4"></i>
+    </div>
+  </div>
+
+  <!-- Offline banner -->
+  <div class="offline-banner" id="offline-banner">
+    <i data-lucide="wifi-off" class="w-3 h-3"></i>
+    <span>Offline режим · Данные сохранены локально</span>
+  </div>
+
+  <!-- App container -->
+  <div class="app-container">
+
+    <!-- ONBOARDING -->
+    <div class="onboarding" id="onboarding">
+      <div class="w-20 h-20 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center mb-6">
+        <i data-lucide="zap" class="w-10 h-10"></i>
+      </div>
+      <h1 class="text-[28px] font-bold mb-2">SinoRus Mobile</h1>
+      <p class="text-[15px] opacity-90 mb-8 max-w-[280px]">Умное приложение для сервисных инженеров с AI-помощником и offline-режимом</p>
+      <button class="btn bg-white text-[var(--accent)] font-bold" style="width: 240px;" onclick="startOnboardingTour()">Начать знакомство</button>
+      <button class="btn text-white opacity-80 mt-3" style="width: 240px;" onclick="skipOnboarding()">Пропустить</button>
+      <div class="onboarding-dots">
+        <div class="onboarding-dot active"></div>
+        <div class="onboarding-dot"></div>
+        <div class="onboarding-dot"></div>
+      </div>
+    </div>
+
+    <!-- BIOMETRIC AUTH -->
+    <div class="biometric-screen hidden" id="biometric-screen">
+      <div class="face-id-icon">
+        <i data-lucide="scan-face" class="w-16 h-16"></i>
+      </div>
+      <h2 class="text-[22px] font-bold mb-2">Face ID</h2>
+      <p class="text-[14px] opacity-70 mb-8">Посмотрите на экран для входа</p>
+      <button class="btn bg-white/20 text-white" style="width: 240px;" onclick="authenticateUser()">
+        <i data-lucide="scan-face" class="w-4 h-4"></i>Использовать Face ID
+      </button>
+      <button class="btn text-white/70 mt-3" style="width: 240px;" onclick="skipAuth()">Войти по паролю</button>
+    </div>
+
+    <!-- HOME SCREEN -->
+    <div class="screen active" id="screen-home">
+      <div class="pull-indicator" id="pull-indicator">
+        <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+        <span>Обновление...</span>
+      </div>
+
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <div class="text-[13px] text-[var(--text-2)]">Доброе утро,</div>
+          <div class="text-[22px] font-bold">Иван Петров</div>
+        </div>
+        <div class="relative">
+          <div class="w-11 h-11 rounded-full bg-gradient-to-br from-[var(--accent)] to-[var(--purple)] flex items-center justify-center text-white font-bold">ИП</div>
+          <span class="absolute bottom-0 right-0 w-3 h-3 bg-[var(--green)] rounded-full border-2 border-[var(--bg)]"></span>
+        </div>
+      </div>
+
+      <!-- Location -->
+      <div class="card flex items-center gap-3 mb-3" onclick="showToast('📍 Геолокация обновлена', 'success')">
+        <div class="w-10 h-10 rounded-xl bg-[rgba(0,122,255,0.1)] flex items-center justify-center">
+          <i data-lucide="map-pin" class="w-5 h-5 text-[var(--accent)]"></i>
+        </div>
+        <div class="flex-1">
+          <div class="text-[11px] text-[var(--text-2)]">Текущее местоположение</div>
+          <div class="text-[13px] font-semibold">Москва, ул. Промышленная 12</div>
+        </div>
+        <i data-lucide="navigation" class="w-4 h-4 text-[var(--accent)]"></i>
+      </div>
+
+      <!-- Stats -->
+      <div class="grid grid-cols-3 gap-2 mb-4">
+        <div class="card text-center !mb-0">
+          <div class="text-[22px] font-bold mono text-[var(--accent)]">8</div>
+          <div class="text-[10px] text-[var(--text-2)]">Заявок</div>
+        </div>
+        <div class="card text-center !mb-0">
+          <div class="text-[22px] font-bold mono text-[var(--red)]">2</div>
+          <div class="text-[10px] text-[var(--text-2)]">Срочных</div>
+        </div>
+        <div class="card text-center !mb-0">
+          <div class="text-[22px] font-bold mono text-[var(--green)]">3</div>
+          <div class="text-[10px] text-[var(--text-2)]">Готово</div>
+        </div>
+      </div>
+
+      <!-- Gamification: Achievements -->
+      <div class="card mb-4 bg-gradient-to-r from-[rgba(255,214,10,0.1)] to-[rgba(255,159,10,0.1)] border-l-4 border-l-[var(--yellow)]">
+        <div class="flex items-center gap-2 mb-2">
+          <i data-lucide="trophy" class="w-4 h-4 text-[var(--orange)]"></i>
+          <span class="text-[12px] font-semibold">Ваши достижения</span>
+        </div>
+        <div class="flex gap-2 overflow-x-auto pb-1">
+          <div class="flex-shrink-0 text-center">
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-[var(--yellow)] to-[var(--orange)] flex items-center justify-center mb-1">
+              <i data-lucide="flame" class="w-6 h-6 text-white"></i>
+            </div>
+            <div class="text-[9px] font-semibold">7 дней</div>
+            <div class="text-[8px] text-[var(--text-2)]">Без опозданий</div>
+          </div>
+          <div class="flex-shrink-0 text-center">
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-[var(--green)] to-emerald-600 flex items-center justify-center mb-1">
+              <i data-lucide="star" class="w-6 h-6 text-white"></i>
+            </div>
+            <div class="text-[9px] font-semibold">Мастер ТО</div>
+            <div class="text-[8px] text-[var(--text-2)]">100+ работ</div>
+          </div>
+          <div class="flex-shrink-0 text-center">
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-[var(--accent)] to-blue-700 flex items-center justify-center mb-1">
+              <i data-lucide="zap" class="w-6 h-6 text-white"></i>
+            </div>
+            <div class="text-[9px] font-semibold">Скорость</div>
+            <div class="text-[8px] text-[var(--text-2)]">ТО < 2ч</div>
+          </div>
+          <div class="flex-shrink-0 text-center opacity-40">
+            <div class="w-12 h-12 rounded-xl bg-[var(--surface-2)] flex items-center justify-center mb-1">
+              <i data-lucide="lock" class="w-6 h-6 text-[var(--text-3)]"></i>
+            </div>
+            <div class="text-[9px] font-semibold">Легенда</div>
+            <div class="text-[8px] text-[var(--text-2)]">1000 ТО</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick actions -->
+      <div class="grid grid-cols-2 gap-2 mb-4">
+        <button class="card flex items-center gap-2 !mb-0" onclick="openScanner()">
+          <div class="w-10 h-10 rounded-xl bg-[rgba(0,122,255,0.1)] flex items-center justify-center"><i data-lucide="scan-line" class="w-5 h-5 text-[var(--accent)]"></i></div>
+          <div class="text-left"><div class="text-[12px] font-semibold">Сканировать QR</div><div class="text-[10px] text-[var(--text-2)]">ДГУ или объект</div></div>
+        </button>
+        <button class="card flex items-center gap-2 !mb-0" onclick="syncData()">
+          <div class="w-10 h-10 rounded-xl bg-[rgba(48,209,88,0.1)] flex items-center justify-center"><i data-lucide="refresh-cw" class="w-5 h-5 text-[var(--green)]"></i></div>
+          <div class="text-left"><div class="text-[12px] font-semibold">Синхронизация</div><div class="text-[10px] text-[var(--text-2)]">Обновить данные</div></div>
+        </button>
+      </div>
+
+      <!-- AI Recommendation -->
+      <div class="card border-l-4 border-l-[var(--purple)] mb-4">
+        <div class="flex items-center gap-2 mb-2">
+          <i data-lucide="sparkles" class="w-4 h-4 text-[var(--purple)]"></i>
+          <span class="text-[12px] font-semibold">AI-рекомендация</span>
+          <span class="badge badge-purple ml-auto">Новое</span>
+        </div>
+        <div class="text-[13px] mb-2">Закажите <b>3 масляных фильтра</b> со склада — через 48ч нужны для ТО на CHN-250-0893</div>
+        <button class="btn btn-primary" onclick="showToast('✅ Запчасти забронированы', 'success')"><i data-lucide="check" class="w-4 h-4"></i>Забронировать</button>
+      </div>
+
+      <!-- Next task -->
+      <div class="text-[12px] font-semibold text-[var(--text-2)] uppercase tracking-wider mb-2">Следующая задача</div>
+      <div class="task-card urgent" onclick="switchScreen('task-detail')">
+        <div class="flex items-start justify-between mb-2">
+          <div>
+            <div class="text-[14px] font-semibold">Замена подшипника</div>
+            <div class="text-[11px] text-[var(--text-2)] mono">CHN-250-0893 · SDEC SDG-250S</div>
+          </div>
+          <span class="badge badge-red">СРОЧНО</span>
+        </div>
+        <div class="flex items-center gap-3 text-[11px] text-[var(--text-2)]">
+          <span class="flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3"></i>Москва, Промышленная 12</span>
+          <span class="flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3"></i>ETA 45 мин</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TASKS SCREEN -->
+    <div class="screen" id="screen-tasks">
+      <div class="text-[22px] font-bold mb-4">Мои задачи</div>
+
+      <div class="flex gap-2 mb-4 overflow-x-auto pb-2">
+        <button class="badge badge-blue px-3 py-1.5 whitespace-nowrap">Все (8)</button>
+        <button class="badge badge-red px-3 py-1.5 whitespace-nowrap">Срочные (2)</button>
+        <button class="badge badge-orange px-3 py-1.5 whitespace-nowrap">В работе (3)</button>
+        <button class="badge badge-green px-3 py-1.5 whitespace-nowrap">Готово (3)</button>
+      </div>
+
+      <div class="task-card urgent" onclick="switchScreen('task-detail')">
+        <div class="flex items-start justify-between mb-2">
+          <div>
+            <div class="text-[14px] font-semibold">Замена подшипника</div>
+            <div class="text-[11px] text-[var(--text-2)] mono">CHN-250-0893</div>
+          </div>
+          <span class="badge badge-red">СРОЧНО</span>
+        </div>
+        <div class="text-[11px] text-[var(--text-2)]">Москва, Промышленная 12 · ETA 45 мин</div>
+      </div>
+
+      <div class="task-card urgent" onclick="switchScreen('task-detail')">
+        <div class="flex items-start justify-between mb-2">
+          <div>
+            <div class="text-[14px] font-semibold">Ремонт стартера</div>
+            <div class="text-[11px] text-[var(--text-2)] mono">QAS-250 · SWE-250-0124</div>
+          </div>
+          <span class="badge badge-red">СРОЧНО</span>
+        </div>
+        <div class="text-[11px] text-[var(--text-2)]">Химки, склад №4 · Сегодня</div>
+      </div>
+
+      <div class="task-card in-progress" onclick="switchScreen('task-detail')">
+        <div class="flex items-start justify-between mb-2">
+          <div>
+            <div class="text-[14px] font-semibold">ТО-200 · Замена масла</div>
+            <div class="text-[11px] text-[var(--text-2)] mono">SDG-300S · CHN-300-1247</div>
+          </div>
+          <span class="badge badge-orange">В работе</span>
+        </div>
+        <div class="text-[11px] text-[var(--text-2)] mb-2">Прогресс: 65%</div>
+        <div class="progress"><div class="progress-bar" style="width: 65%; background: var(--orange)"></div></div>
+      </div>
+
+      <div class="task-card" onclick="switchScreen('task-detail')">
+        <div class="flex items-start justify-between mb-2">
+          <div>
+            <div class="text-[14px] font-semibold">Диагностика вибрации</div>
+            <div class="text-[11px] text-[var(--text-2)] mono">P330-1 · GBR-330-0587</div>
+          </div>
+          <span class="badge badge-blue">Плановая</span>
+        </div>
+        <div class="text-[11px] text-[var(--text-2)]">Завтра, 10:00</div>
+      </div>
+
+      <div class="task-card done">
+        <div class="flex items-start justify-between mb-2">
+          <div>
+            <div class="text-[14px] font-semibold">Замена воздушного фильтра</div>
+            <div class="text-[11px] text-[var(--text-2)] mono">C500D5 · GBR-500-0412</div>
+          </div>
+          <span class="badge badge-green">Готово</span>
+        </div>
+        <div class="text-[11px] text-[var(--text-2)]">Завершено сегодня в 11:30</div>
+      </div>
+    </div>
+
+    <!-- SCAN SCREEN -->
+    <div class="screen" id="screen-scan">
+      <div class="text-[22px] font-bold mb-2">Сканирование</div>
+      <div class="text-[13px] text-[var(--text-2)] mb-4">Наведите камеру на QR-код ДГУ или запчасть</div>
+
+      <button class="btn btn-primary mb-4" onclick="openScanner()">
+        <i data-lucide="scan-line" class="w-5 h-5"></i>
+        Открыть камеру
+      </button>
+
+      <div class="card">
+        <div class="text-[12px] font-semibold text-[var(--text-2)] mb-3">Последние сканирования</div>
+        <div class="space-y-2">
+          <div class="flex items-center gap-3 p-2 hover:bg-[var(--surface-2)] rounded-lg cursor-pointer" onclick="switchScreen('asset-detail')">
+            <div class="w-10 h-10 rounded-lg bg-[rgba(0,122,255,0.1)] flex items-center justify-center"><i data-lucide="server" class="w-5 h-5 text-[var(--accent)]"></i></div>
+            <div class="flex-1"><div class="text-[13px] font-medium">SDG-250S · CHN-250-0893</div><div class="text-[10px] text-[var(--text-2)]">2 мин назад</div></div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-[var(--text-3)]"></i>
+          </div>
+          <div class="flex items-center gap-3 p-2 hover:bg-[var(--surface-2)] rounded-lg cursor-pointer">
+            <div class="w-10 h-10 rounded-lg bg-[rgba(48,209,88,0.1)] flex items-center justify-center"><i data-lucide="package" class="w-5 h-5 text-[var(--green)]"></i></div>
+            <div class="flex-1"><div class="text-[13px] font-medium">Фильтр масляный FG Wilson</div><div class="text-[10px] text-[var(--text-2)]">1 ч назад</div></div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-[var(--text-3)]"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="card border-l-4 border-l-[var(--purple)]">
+        <div class="flex items-center gap-2 mb-2">
+          <i data-lucide="sparkles" class="w-4 h-4 text-[var(--purple)]"></i>
+          <span class="text-[12px] font-semibold">AI-подсказка</span>
+        </div>
+        <div class="text-[12px] text-[var(--text-2)]">Отсканируйте QR на объекте для автоматического создания акта выполненных работ</div>
+      </div>
+    </div>
+
+    <!-- ASSET DETAIL SCREEN -->
+    <div class="screen" id="screen-asset-detail">
+      <button class="btn btn-ghost mb-3" onclick="switchScreen('home')">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i> Назад
+      </button>
+
+      <div class="card mb-4">
+        <div class="flex items-start justify-between mb-3">
+          <div>
+            <div class="text-[18px] font-bold">SDEC SDG-250S</div>
+            <div class="text-[11px] text-[var(--text-2)] mono">S/N: CHN-250-0893</div>
+          </div>
+          <span class="badge badge-green"><span class="dot dot-green mr-1"></span>Online</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 text-[12px]">
+          <div><div class="text-[var(--text-2)]">Мощность</div><div class="font-semibold mono">250 кВт</div></div>
+          <div><div class="text-[var(--text-2)]">Наработка</div><div class="font-semibold mono">1 842 ч</div></div>
+          <div><div class="text-[var(--text-2)]">Арендатор</div><div class="font-semibold">СтройТех</div></div>
+          <div><div class="text-[var(--text-2)]">Объект</div><div class="font-semibold">Москва</div></div>
+        </div>
+      </div>
+
+      <!-- Telemetry -->
+      <div class="card mb-4">
+        <div class="flex items-center gap-2 mb-3">
+          <i data-lucide="activity" class="w-4 h-4 text-[var(--green)]"></i>
+          <span class="text-[13px] font-semibold">Телеметрия</span>
+          <span class="flex items-center gap-1 text-[10px] text-[var(--green)] ml-auto"><span class="live-dot"></span>LIVE</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="p-2 bg-[var(--surface-2)] rounded-lg text-center">
+            <div class="text-[10px] text-[var(--text-2)]">Нагрузка</div>
+            <div class="text-[16px] font-bold mono text-[var(--accent)]">185 кВт</div>
+          </div>
+          <div class="p-2 bg-[var(--surface-2)] rounded-lg text-center">
+            <div class="text-[10px] text-[var(--text-2)]">Темп. двигателя</div>
+            <div class="text-[16px] font-bold mono text-[var(--green)]">82°C</div>
+          </div>
+          <div class="p-2 bg-[var(--surface-2)] rounded-lg text-center">
+            <div class="text-[10px] text-[var(--text-2)]">Давление масла</div>
+            <div class="text-[16px] font-bold mono">4.2 бар</div>
+          </div>
+          <div class="p-2 bg-[rgba(255,69,58,0.08)] rounded-lg text-center border border-[rgba(255,69,58,0.2)]">
+            <div class="text-[10px] text-[var(--red)] font-semibold">Вибрация</div>
+            <div class="text-[16px] font-bold mono text-[var(--red)]">8.4 мм/с</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Alert -->
+      <div class="card border-l-4 border-l-[var(--purple)] mb-4">
+        <div class="flex items-center gap-2 mb-2">
+          <i data-lucide="brain-circuit" class="w-4 h-4 text-[var(--purple)]"></i>
+          <span class="text-[12px] font-semibold">AI-прогноз</span>
+          <span class="badge badge-red ml-auto">Критично</span>
+        </div>
+        <div class="text-[12px] mb-2"><b>Подшипник генератора</b> · RUL: <b class="mono text-[var(--red)]">68ч</b> · Вероятность отказа: <b>92%</b></div>
+        <button class="btn btn-primary" onclick="switchScreen('task-detail')"><i data-lucide="wrench" class="w-4 h-4"></i>Начать ТО</button>
+      </div>
+
+      <!-- Photos -->
+      <div class="card">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-[13px] font-semibold">Фото объекта</span>
+          <button class="text-[11px] text-[var(--accent)] font-semibold" onclick="addPhoto()">+ Добавить</button>
+        </div>
+        <div class="photo-grid">
+          <div class="photo-item"><img src="https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?w=200&h=200&fit=crop" alt="ДГУ"></div>
+          <div class="photo-item"><img src="https://images.unsplash.com/photo-1565043666747-69f6646db940?w=200&h=200&fit=crop" alt="ДГУ"></div>
+          <div class="photo-item photo-add" onclick="addPhoto()"><i data-lucide="camera" class="w-6 h-6 text-[var(--text-3)]"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TASK DETAIL SCREEN -->
+    <div class="screen" id="screen-task-detail">
+      <button class="btn btn-ghost mb-3" onclick="switchScreen('tasks')">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i> Назад
+      </button>
+
+      <div class="card mb-4">
+        <div class="flex items-start justify-between mb-3">
+          <div>
+            <div class="text-[18px] font-bold">Замена подшипника</div>
+            <div class="text-[11px] text-[var(--text-2)] mono">CHN-250-0893 · SDEC SDG-250S</div>
+          </div>
+          <span class="badge badge-red">СРОЧНО</span>
+        </div>
+
+        <div class="space-y-2 text-[12px]">
+          <div class="flex items-center gap-2"><i data-lucide="map-pin" class="w-3 h-3 text-[var(--text-2)]"></i><span>Москва, Промышленная 12</span></div>
+          <div class="flex items-center gap-2"><i data-lucide="user" class="w-3 h-3 text-[var(--text-2)]"></i><span>Клиент: ООО «СтройТех»</span></div>
+          <div class="flex items-center gap-2"><i data-lucide="clock" class="w-3 h-3 text-[var(--text-2)]"></i><span>ETA: 45 минут</span></div>
+          <div class="flex items-center gap-2"><i data-lucide="alert-triangle" class="w-3 h-3 text-[var(--red)]"></i><span class="text-[var(--red)]">AI-прогноз отказа: 92%</span></div>
+        </div>
+      </div>
+
+      <!-- Checklist -->
+      <div class="card mb-4">
+        <div class="text-[13px] font-semibold mb-3">Чек-лист работ</div>
+        <div class="space-y-1">
+          <label class="flex items-center gap-2 p-2 hover:bg-[var(--surface-2)] rounded-lg cursor-pointer">
+            <input type="checkbox" checked><span class="text-[12px]">Демонтаж защитного кожуха</span>
+          </label>
+          <label class="flex items-center gap-2 p-2 hover:bg-[var(--surface-2)] rounded-lg cursor-pointer">
+            <input type="checkbox" checked><span class="text-[12px]">Снятие старого подшипника</span>
+          </label>
+          <label class="flex items-center gap-2 p-2 hover:bg-[var(--surface-2)] rounded-lg cursor-pointer">
+            <input type="checkbox"><span class="text-[12px]">Установка SKF 6308</span>
+          </label>
+          <label class="flex items-center gap-2 p-2 hover:bg-[var(--surface-2)] rounded-lg cursor-pointer">
+            <input type="checkbox"><span class="text-[12px]">Замена сальника</span>
+          </label>
+          <label class="flex items-center gap-2 p-2 hover:bg-[var(--surface-2)] rounded-lg cursor-pointer">
+            <input type="checkbox"><span class="text-[12px]">Тестовый запуск</span>
+          </label>
+          <label class="flex items-center gap-2 p-2 hover:bg-[var(--surface-2)] rounded-lg cursor-pointer">
+            <input type="checkbox"><span class="text-[12px]">Фотоотчёт</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Parts -->
+      <div class="card mb-4">
+        <div class="text-[13px] font-semibold mb-3">Запчасти</div>
+        <div class="space-y-2">
+          <div class="flex items-center justify-between p-2 bg-[var(--surface-2)] rounded-lg">
+            <div><div class="text-[12px] font-medium">Подшипник SKF 6308</div><div class="text-[10px] text-[var(--text-2)]">Артикул: 7321849</div></div>
+            <span class="badge badge-green">Получен</span>
+          </div>
+          <div class="flex items-center justify-between p-2 bg-[var(--surface-2)] rounded-lg">
+            <div><div class="text-[12px] font-medium">Сальник (комплект)</div><div class="text-[10px] text-[var(--text-2)]">Артикул: 8845123</div></div>
+            <span class="badge badge-green">Получен</span>
+          </div>
+          <div class="flex items-center justify-between p-2 bg-[var(--surface-2)] rounded-lg">
+            <div><div class="text-[12px] font-medium">Смазка</div><div class="text-[10px] text-[var(--text-2)]">Артикул: 5567890</div></div>
+            <span class="badge badge-orange">В пути</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Voice Notes -->
+      <div class="card mb-4">
+        <div class="text-[13px] font-semibold mb-3">Голосовые заметки</div>
+        <div class="space-y-2 mb-3">
+          <div class="flex items-center gap-2 p-2 bg-[var(--surface-2)] rounded-lg">
+            <i data-lucide="play" class="w-4 h-4 text-[var(--accent)]"></i>
+            <div class="flex-1">
+              <div class="h-1 bg-[var(--border)] rounded-full">
+                <div class="h-full bg-[var(--accent)] rounded-full" style="width: 60%"></div>
+              </div>
+            </div>
+            <span class="text-[10px] text-[var(--text-2)] mono">0:42</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-center gap-4">
+          <div class="voice-btn" onclick="toggleVoiceRecording(this)">
+            <i data-lucide="mic" class="w-6 h-6 text-white"></i>
+          </div>
+          <div class="text-[11px] text-[var(--text-2)]">Нажмите для записи</div>
+        </div>
+      </div>
+
+      <!-- Photos -->
+      <div class="card mb-4">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-[13px] font-semibold">Фотоотчёт</span>
+          <button class="text-[11px] text-[var(--accent)] font-semibold" onclick="addPhoto()">+ Добавить</button>
+        </div>
+        <div class="photo-grid">
+          <div class="photo-item"><img src="https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?w=200&h=200&fit=crop" alt="ДГУ"></div>
+          <div class="photo-item photo-add" onclick="addPhoto()"><i data-lucide="camera" class="w-6 h-6 text-[var(--text-3)]"></i></div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="space-y-2">
+        <button class="btn btn-primary" onclick="completeTask()"><i data-lucide="check-circle" class="w-4 h-4"></i>Завершить работу</button>
+        <button class="btn btn-secondary" onclick="showToast('💬 Чат с диспетчером открыт', 'info')"><i data-lucide="message-circle" class="w-4 h-4"></i>Связаться с диспетчером</button>
+      </div>
+    </div>
+
+    <!-- PROFILE SCREEN -->
+    <div class="screen" id="screen-profile">
+      <div class="text-[22px] font-bold mb-4">Профиль</div>
+
+      <div class="card mb-4 text-center">
+        <div class="w-20 h-20 rounded-full bg-gradient-to-br from-[var(--accent)] to-[var(--purple)] flex items-center justify-center text-white text-[24px] font-bold mx-auto mb-3">ИП</div>
+        <div class="text-[16px] font-bold">Иван Петров</div>
+        <div class="text-[12px] text-[var(--text-2)]">Сервисный инженер · Senior</div>
+        <div class="text-[11px] text-[var(--text-2)] mt-1">Стаж: 5 лет · 1 247 ТО</div>
+      </div>
+
+      <div class="card mb-4">
+        <div class="text-[13px] font-semibold mb-3">Статистика</div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3 bg-[var(--surface-2)] rounded-lg text-center">
+            <div class="text-[18px] font-bold mono text-[var(--green)]">98%</div>
+            <div class="text-[10px] text-[var(--text-2)]">Качество ТО</div>
+          </div>
+          <div class="p-3 bg-[var(--surface-2)] rounded-lg text-center">
+            <div class="text-[18px] font-bold mono text-[var(--accent)]">2.1ч</div>
+            <div class="text-[10px] text-[var(--text-2)]">Среднее время</div>
+          </div>
+          <div class="p-3 bg-[var(--surface-2)] rounded-lg text-center">
+            <div class="text-[18px] font-bold mono text-[var(--orange)]">4.9★</div>
+            <div class="text-[10px] text-[var(--text-2)]">Рейтинг</div>
+          </div>
+          <div class="p-3 bg-[var(--surface-2)] rounded-lg text-center">
+            <div class="text-[18px] font-bold mono text-[var(--purple)]">12</div>
+            <div class="text-[10px] text-[var(--text-2)]">Ачивок</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-4">
+        <div class="text-[13px] font-semibold mb-3">Настройки</div>
+        <div class="space-y-2">
+          <label class="flex items-center justify-between p-2 hover:bg-[var(--surface-2)] rounded-lg cursor-pointer">
+            <span class="text-[12px]">Offline-режим</span>
+            <input type="checkbox" onchange="toggleOffline(this.checked)">
+          </label>
+          <label class="flex items-center justify-between p-2 hover:bg-[var(--surface-2)] rounded-lg cursor-pointer">
+            <span class="text-[12px]">Push-уведомления</span>
+            <input type="checkbox" checked>
+          </label>
+          <label class="flex items-center justify-between p-2 hover:bg-[var(--surface-2)] rounded-lg cursor-pointer">
+            <span class="text-[12px]">Автосинхронизация</span>
+            <input type="checkbox" checked>
+          </label>
+          <label class="flex items-center justify-between p-2 hover:bg-[var(--surface-2)] rounded-lg cursor-pointer">
+            <span class="text-[12px]">Face ID для входа</span>
+            <input type="checkbox" checked>
+          </label>
+          <label class="flex items-center justify-between p-2 hover:bg-[var(--surface-2)] rounded-lg cursor-pointer">
+            <span class="text-[12px]">Haptic feedback</span>
+            <input type="checkbox" checked>
+          </label>
+        </div>
+      </div>
+
+      <button class="btn btn-secondary" onclick="showBiometric()"><i data-lucide="lock" class="w-4 h-4"></i>Заблокировать приложение</button>
+      <button class="btn btn-ghost text-[var(--red)] mt-2" onclick="showToast('👋 Вы вышли из системы', 'info')"><i data-lucide="log-out" class="w-4 h-4"></i>Выйти</button>
+    </div>
+  </div>
+
+  <!-- Tab Bar -->
+  <div class="tab-bar">
+    <div class="tab-item active" onclick="switchScreen('home')">
+      <i data-lucide="home" class="w-5 h-5"></i><span>Главная</span>
+    </div>
+    <div class="tab-item" onclick="switchScreen('tasks')">
+      <i data-lucide="list-checks" class="w-5 h-5"></i><span>Задачи</span>
+    </div>
+    <div class="tab-item" onclick="switchScreen('scan')">
+      <i data-lucide="scan-line" class="w-5 h-5"></i><span>Сканер</span>
+    </div>
+    <div class="tab-item" onclick="switchScreen('profile')">
+      <i data-lucide="user" class="w-5 h-5"></i><span>Профиль</span>
+    </div>
+  </div>
+
+  <!-- QR Scanner Overlay -->
+  <div class="scanner-overlay" id="scanner-overlay">
+    <button class="absolute top-16 right-6 text-white" onclick="closeScanner()"><i data-lucide="x" class="w-6 h-6"></i></button>
+    <div class="scanner-frame mb-4"></div>
+    <div class="text-white text-[14px] font-semibold mb-2">Наведите на QR-код</div>
+    <div class="text-white/70 text-[12px] mb-8">ДГУ или объект</div>
+    <button class="px-6 py-3 bg-white text-[var(--accent)] rounded-full text-[13px] font-semibold" onclick="simulateScan()">
+      <i data-lucide="sparkles" class="w-4 h-4 inline mr-1"></i>Имитация сканирования
+    </button>
+  </div>
+
+  <!-- Sync Indicator -->
+  <div class="sync-indicator" id="sync-indicator">
+    <i data-lucide="refresh-cw" class="w-3 h-3 text-[var(--accent)]" style="animation: spin 1s linear infinite"></i>
+    <span>Синхронизация...</span>
+  </div>
+
+  <!-- Push Notification -->
+  <div class="push-notification" id="push-notification">
+    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[var(--accent)] to-[var(--purple)] flex items-center justify-center flex-shrink-0">
+      <i data-lucide="bell" class="w-5 h-5 text-white"></i>
+    </div>
+    <div class="flex-1">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-semibold">SinoRus</span>
+        <span class="text-[10px] text-[var(--text-2)]">сейчас</span>
+      </div>
+      <div class="text-[13px] font-semibold mt-0.5">Новая срочная заявка</div>
+      <div class="text-[11px] text-[var(--text-2)]">Ремонт стартера · QAS-250 · Склад №4</div>
+    </div>
+  </div>
+
+  <!-- Achievement Popup -->
+  <div class="achievement" id="achievement-popup">
+    <div class="text-[48px] mb-2">🏆</div>
+    <div class="text-[18px] font-bold mb-1">Новая ачивка!</div>
+    <div class="text-[13px] opacity-90 mb-3">Мастер ТО · 100+ работ</div>
+    <button class="btn bg-white/30 text-white text-[12px]" style="width: 120px;" onclick="hideAchievement()">Супер!</button>
+  </div>
+</div>
+
+<script>
+lucide.createIcons();
+
+let isOffline = false;
+let isRecording = false;
+
+// ============ SCREENS ============
+function switchScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + screenId).classList.add('active');
+
+  document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+  const tabMap = { home: 0, tasks: 1, scan: 2, 'task-detail': 1, 'asset-detail': 2, profile: 3 };
+  const idx = tabMap[screenId];
+  if (idx !== undefined) document.querySelectorAll('.tab-item')[idx].classList.add('active');
+
+  lucide.createIcons();
+}
+
+// ============ ONBOARDING ============
+function startOnboardingTour() {
+  document.getElementById('onboarding').classList.add('hidden');
+  showBiometric();
+}
+function skipOnboarding() {
+  document.getElementById('onboarding').classList.add('hidden');
+  setTimeout(() => showPushNotification(), 2000);
+}
+
+// ============ BIOMETRIC AUTH ============
+function showBiometric() {
+  document.getElementById('biometric-screen').classList.remove('hidden');
+}
+function authenticateUser() {
+  const screen = document.getElementById('biometric-screen');
+  screen.innerHTML = `
+    <div class="face-id-icon" style="background: linear-gradient(135deg, var(--green), #10b981)">
+      <i data-lucide="check" class="w-16 h-16 text-white"></i>
+    </div>
+    <h2 class="text-[22px] font-bold mb-2 text-white">Добро пожаловать!</h2>
+    <p class="text-[14px] opacity-70 text-white">Иван Петров</p>
+  `;
+  lucide.createIcons();
+  setTimeout(() => {
+    screen.classList.add('hidden');
+    showToast('✅ Вход выполнен успешно', 'success');
+    setTimeout(() => showPushNotification(), 2000);
+  }, 1500);
+}
+function skipAuth() {
+  document.getElementById('biometric-screen').classList.add('hidden');
+}
+
+// ============ PUSH NOTIFICATIONS ============
+function showPushNotification() {
+  const push = document.getElementById('push-notification');
+  push.classList.add('show');
+  // Expand dynamic island
+  const island = document.getElementById('dynamic-island');
+  island.classList.add('expanded');
+  setTimeout(() => {
+    push.classList.remove('show');
+    island.classList.remove('expanded');
+  }, 4000);
+}
+
+// ============ ACHIEVEMENTS ============
+function showAchievement() {
+  document.getElementById('achievement-popup').classList.add('show');
+  setTimeout(hideAchievement, 5000);
+}
+function hideAchievement() {
+  document.getElementById('achievement-popup').classList.remove('show');
+}
+
+// ============ QR SCANNER ============
+function openScanner() {
+  document.getElementById('scanner-overlay').classList.add('show');
+  lucide.createIcons();
+}
+function closeScanner() {
+  document.getElementById('scanner-overlay').classList.remove('show');
+}
+function simulateScan() {
+  closeScanner();
+  showToast('✅ QR распознан: CHN-250-0893', 'success');
+  setTimeout(() => switchScreen('asset-detail'), 500);
+}
+
+// ============ PHOTOS ============
+function addPhoto() {
+  showToast('📸 Камера открыта (имитация)', 'info');
+}
+
+// ============ TASKS ============
+function completeTask() {
+  showToast('✅ Работа завершена', 'success');
+  if (isOffline) {
+    setTimeout(() => showToast('💾 Сохранено локально', 'info'), 1500);
+  } else {
+    setTimeout(() => {
+      showAchievement();
+    }, 1000);
+  }
+  setTimeout(() => switchScreen('tasks'), 2500);
+}
+
+// ============ VOICE NOTES ============
+function toggleVoiceRecording(btn) {
+  isRecording = !isRecording;
+  btn.classList.toggle('recording', isRecording);
+  if (isRecording) {
+    showToast('🎤 Запись начата', 'info');
+  } else {
+    showToast('✅ Заметка сохранена (0:42)', 'success');
+  }
+}
+
+// ============ OFFLINE ============
+function toggleOffline(checked) {
+  isOffline = checked;
+  document.getElementById('offline-banner').classList.toggle('show', checked);
+  document.getElementById('network-status').textContent = checked ? '—' : '5G';
+  if (checked) {
+    showToast('📴 Offline режим активирован', 'info');
+  } else {
+    syncData();
+  }
+}
+
+// ============ SYNC ============
+function syncData() {
+  const indicator = document.getElementById('sync-indicator');
+  indicator.classList.add('show');
+  setTimeout(() => {
+    indicator.classList.remove('show');
+    showToast('✅ Синхронизация завершена', 'success');
+  }, 2000);
+}
+
+// ============ TOAST ============
+function showToast(msg, type = 'info') {
+  const colors = { success: '#30D158', error: '#FF453A', info: '#007AFF' };
+  const toast = document.createElement('div');
+  toast.style.cssText = `position: absolute; top: 100px; left: 50%; transform: translateX(-50%); background: ${colors[type]}; color: white; padding: 10px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.2); animation: slideIn 0.3s; white-space: nowrap;`;
+  toast.textContent = msg;
+  document.querySelector('.app-container').appendChild(toast);
+  setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.3s'; setTimeout(() => toast.remove(), 300); }, 2500);
+}
+
+// ============ PULL TO REFRESH ============
+let startY = 0;
+const homeScreen = document.getElementById('screen-home');
+homeScreen.addEventListener('touchstart', e => { startY = e.touches[0].clientY; });
+homeScreen.addEventListener('touchmove', e => {
+  if (homeScreen.scrollTop === 0 && e.touches[0].clientY - startY > 50) {
+    document.getElementById('pull-indicator').classList.add('show', 'spinning');
+  }
+});
+homeScreen.addEventListener('touchend', () => {
+  const indicator = document.getElementById('pull-indicator');
+  if (indicator.classList.contains('spinning')) {
+    setTimeout(() => {
+      indicator.classList.remove('show', 'spinning');
+      showToast('✅ Данные обновлены', 'success');
+    }, 1000);
+  }
+});
+
+// ============ LIVE TELEMETRY ============
+setInterval(() => {
+  if (document.getElementById('screen-asset-detail').classList.contains('active')) {
+    const values = document.querySelectorAll('#screen-asset-detail .text-\\[16px\\]');
+    if (values.length > 0) {
+      values[0].textContent = (180 + Math.random() * 10).toFixed(0) + ' кВт';
+      values[1].textContent = (80 + Math.random() * 5).toFixed(0) + '°C';
+      values[2].textContent = (4.0 + Math.random() * 0.4).toFixed(1) + ' бар';
+    }
+  }
+}, 3000);
+
+// ============ INIT ============
+lucide.createIcons();
+
+// Auto-trigger demo events
+setTimeout(() => {
+  if (!document.getElementById('onboarding').classList.contains('hidden')) return;
+  showPushNotification();
+}, 5000);
+</script>
+<script src="analytics.js"></script>
+</body>
+</html>

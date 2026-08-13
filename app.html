@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SinoRus Neural OS v4.2 · GOD TIER</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="auth-guard.js"></script>
+<style>
+  :root {
+    --bg: #F5F5F7; --surface: #FFFFFF; --surface-2: #FAFAFA; --surface-3: #F2F2F7;
+    --text: #1D1D1F; --text-2: #6E6E73; --text-3: #AEAEB2;
+    --border: #E5E5EA; --accent: #007AFF; --accent-hover: #0051D5;
+    --green: #30D158; --red: #FF453A; --orange: #FF9F0A; --purple: #BF5AF2; --yellow: #FFD60A;
+    --shadow-xs: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
+    --shadow: 0 4px 16px rgba(0,0,0,0.06);
+    --shadow-lg: 0 12px 40px rgba(0,0,0,0.08);
+    --shadow-xl: 0 24px 60px rgba(0,0,0,0.12);
+  }
+  [data-theme="dark"] {
+    --bg: #000000; --surface: #1C1C1E; --surface-2: #2C2C2E; --surface-3: #3A3A3C;
+    --text: #FFFFFF; --text-2: #8E8E93; --text-3: #636366;
+    --border: #38383A;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg); color: var(--text); font-size: 14px;
+    -webkit-font-smoothing: antialiased; transition: background 0.3s, color 0.3s;
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--text-3); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-2); }
+
+  /* LAYOUT - FIXED */
+  .app {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    grid-template-rows: 60px minmax(0, 1fr);
+    height: 100vh; width: 100vw; overflow: hidden;
+  }
+  .sidebar {
+    grid-row: 1 / 3; background: var(--surface); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow: hidden; transition: background 0.3s;
+  }
+  .header {
+    background: color-mix(in srgb, var(--surface) 80%, transparent);
+    backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--border); display: flex; align-items: center;
+    padding: 0 24px; gap: 16px; z-index: 50; overflow: hidden; transition: background 0.3s;
+  }
+  .main { overflow-y: auto; overflow-x: hidden; padding: 24px 32px; width: 100%; max-width: 100%; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    box-shadow: var(--shadow-xs); transition: all 0.2s cubic-bezier(0.4,0,0.2,1); overflow: hidden;
+  }
+  .card-hover:hover { box-shadow: var(--shadow); transform: translateY(-1px); border-color: var(--text-3); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px;
+    border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer;
+    transition: all 0.15s; border: 1px solid transparent; white-space: nowrap;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 4px 12px rgba(0,122,255,0.3); }
+  .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
+  .btn-secondary:hover { background: var(--surface-2); }
+  .btn-ghost { background: transparent; color: var(--text-2); }
+  .btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+  .btn-icon { padding: 7px; }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; padding: 8px 12px;
+    border-radius: 8px; color: var(--text-2); font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s; position: relative;
+  }
+  .nav-item:hover { background: var(--surface-2); color: var(--text); }
+  .nav-item.active { background: rgba(0,122,255,0.1); color: var(--accent); }
+  .nav-item.active::before {
+    content: ''; position: absolute; left: -12px; top: 50%; transform: translateY(-50%);
+    width: 3px; height: 16px; background: var(--accent); border-radius: 0 3px 3px 0;
+  }
+
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+  .badge-green { background: rgba(48,209,88,0.12); color: #1B8C3D; }
+  .badge-red { background: rgba(255,69,58,0.12); color: #C41E1E; }
+  .badge-orange { background: rgba(255,159,10,0.12); color: #B56E00; }
+  .badge-blue { background: rgba(0,122,255,0.12); color: #0051D5; }
+  .badge-gray { background: rgba(142,142,147,0.12); color: #636366; }
+  .badge-purple { background: rgba(191,90,242,0.12); color: #7D3BA8; }
+
+  .input {
+    width: 100%; padding: 8px 12px; border: 1px solid var(--border);
+    border-radius: 8px; font-size: 13px; background: var(--surface); color: var(--text); transition: all 0.15s;
+  }
+  .input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,122,255,0.12); }
+  .select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236E6E73' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px;
+  }
+
+  /* TABLE - FIXED */
+  .table-wrapper { overflow-x: auto; }
+  .table { width: 100%; border-collapse: collapse; min-width: 600px; }
+  .table th {
+    text-align: left; padding: 10px 12px; font-size: 11px; font-weight: 600;
+    color: var(--text-2); text-transform: uppercase; letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border); background: var(--surface-2);
+  }
+  .table td { padding: 12px; border-bottom: 1px solid var(--border); font-size: 13px; white-space: nowrap; }
+  .table tr { transition: background 0.15s; }
+  .table tr:hover td { background: var(--surface-2); }
+
+  /* MODAL - FIXED */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(8px);
+    z-index: 1000; display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-backdrop.active { display: flex; animation: fadeIn 0.2s; }
+  .modal {
+    background: var(--surface); border-radius: 16px; box-shadow: var(--shadow-xl);
+    max-width: 640px; width: 100%; max-height: calc(100vh - 40px); overflow: hidden;
+    display: flex; flex-direction: column; animation: modalIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    border: 1px solid var(--border);
+  }
+  .modal-lg { max-width: 900px; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes modalIn { from { opacity: 0; transform: scale(0.95) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+  /* CMD PALETTE - FIXED */
+  .cmd-palette {
+    position: fixed; top: 15%; left: 50%; transform: translateX(-50%);
+    width: 640px; max-width: calc(100vw - 40px); background: var(--surface);
+    border-radius: 16px; box-shadow: var(--shadow-xl); border: 1px solid var(--border);
+    z-index: 2000; display: none; overflow: hidden;
+    animation: cmdIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .cmd-palette.active { display: block; }
+  @keyframes cmdIn { from { opacity: 0; transform: translateX(-50%) scale(0.95); } to { opacity: 1; transform: translateX(-50%) scale(1); } }
+  .cmd-input { width: 100%; padding: 16px 20px; border: none; font-size: 16px; background: transparent; color: var(--text); }
+  .cmd-input:focus { outline: none; }
+  .cmd-results { max-height: 400px; overflow-y: auto; border-top: 1px solid var(--border); }
+  .cmd-item { padding: 10px 20px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: background 0.1s; }
+  .cmd-item:hover { background: var(--surface-2); }
+  .cmd-item .icon { width: 32px; height: 32px; border-radius: 8px; background: var(--surface-2); display: flex; align-items: center; justify-content: center; }
+
+  /* TOAST - FIXED */
+  .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 3000; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+  .toast {
+    background: var(--text); color: var(--surface); padding: 12px 16px; border-radius: 10px;
+    font-size: 13px; display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow-xl);
+    animation: toastIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); min-width: 280px; pointer-events: auto;
+  }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(20px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+  .view { display: none; animation: viewIn 0.3s cubic-bezier(0.4,0,0.2,1); }
+  .view.active { display: block; }
+  @keyframes viewIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .progress { height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
+  .progress-bar { height: 100%; border-radius: 3px; transition: width 0.6s cubic-bezier(0.4,0,0.2,1); }
+
+  .kpi-value { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+  .kpi-label { font-size: 12px; color: var(--text-2); font-weight: 500; }
+
+  .chart-box { position: relative; width: 100%; }
+
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .dot-green { background: var(--green); box-shadow: 0 0 0 3px rgba(48,209,88,0.2); }
+  .dot-red { background: var(--red); box-shadow: 0 0 0 3px rgba(255,69,58,0.2); }
+  .dot-orange { background: var(--orange); box-shadow: 0 0 0 3px rgba(255,159,10,0.2); }
+  .dot-gray { background: var(--text-3); }
+  .dot-blue { background: var(--accent); box-shadow: 0 0 0 3px rgba(0,122,255,0.2); }
+
+  .divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+  .integration-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); display: inline-block; animation: blink 2s infinite; }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  .tab { padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--text-2); cursor: pointer; transition: all 0.15s; }
+  .tab:hover { color: var(--text); }
+  .tab.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+
+  /* HEATMAP - FIXED */
+  .heatmap { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; }
+  .heatmap-cell {
+    aspect-ratio: 1; border-radius: 3px; cursor: pointer; transition: all 0.15s;
+    position: relative; pointer-events: auto;
+  }
+  .heatmap-cell:hover { transform: scale(1.3); z-index: 10; }
+  .heatmap-cell[data-tooltip]:hover::after {
+    content: attr(data-tooltip); position: absolute; bottom: calc(100% + 4px); left: 50%;
+    transform: translateX(-50%); background: var(--text); color: var(--surface);
+    padding: 4px 8px; border-radius: 6px; font-size: 10px; white-space: nowrap; z-index: 1000;
+    pointer-events: none;
+  }
+
+  .slider { -webkit-appearance: none; width: 100%; height: 6px; border-radius: 3px; background: var(--surface-2); outline: none; }
+  .slider::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); cursor: pointer; box-shadow: 0 2px 6px rgba(0,122,255,0.3); }
+
+  /* MAP */
+  .map-placeholder {
+    background: linear-gradient(135deg, #e8f0fe 0%, #d4e4fc 100%);
+    border-radius: 12px; position: relative; overflow: hidden; height: 400px;
+  }
+  [data-theme="dark"] .map-placeholder { background: linear-gradient(135deg, #1a2332 0%, #0f1620 100%); }
+  .map-marker {
+    position: absolute; width: 32px; height: 32px; border-radius: 50% 50% 50% 0;
+    background: var(--accent); transform: rotate(-45deg); display: flex; align-items: center;
+    justify-content: center; cursor: pointer; transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(0,122,255,0.3);
+  }
+  .map-marker:hover { transform: rotate(-45deg) scale(1.2); }
+  .map-marker i { transform: rotate(45deg); color: white; }
+
+  /* GANTT - FIXED */
+  .gantt-wrapper { overflow-x: auto; }
+  .gantt-row { display: grid; grid-template-columns: 220px minmax(800px, 1fr); border-bottom: 1px solid var(--border); min-height: 48px; }
+  .gantt-row:hover { background: var(--surface-2); }
+  .gantt-label { padding: 12px; border-right: 1px solid var(--border); display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .gantt-timeline { position: relative; padding: 8px 0; }
+  .gantt-bar {
+    position: absolute; height: 28px; border-radius: 6px; top: 10px;
+    display: flex; align-items: center; padding: 0 8px; font-size: 11px;
+    font-weight: 500; color: white; cursor: pointer; transition: all 0.15s;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .gantt-bar:hover { transform: scaleY(1.15); box-shadow: var(--shadow); }
+
+  /* KANBAN - FIXED */
+  .kanban-col { background: var(--surface-2); border-radius: 12px; padding: 12px; min-height: 400px; transition: background 0.2s; }
+  .kanban-col.drag-over { background: rgba(0,122,255,0.05); border: 2px dashed var(--accent); }
+  .kanban-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px; margin-bottom: 8px; cursor: grab; transition: all 0.15s;
+  }
+  .kanban-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+  .kanban-card:active { cursor: grabbing; }
+  .kanban-card.dragging { opacity: 0.4; }
+
+  /* AI CHAT - FIXED */
+  .ai-chat-fab {
+    position: fixed; bottom: 24px; right: 24px; width: 56px; height: 56px;
+    border-radius: 50%; background: linear-gradient(135deg, var(--purple), var(--accent));
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    box-shadow: 0 8px 24px rgba(191,90,242,0.4); z-index: 800; transition: all 0.2s;
+    animation: pulse 2s infinite;
+  }
+  .ai-chat-fab:hover { transform: scale(1.1); }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 8px 24px rgba(191,90,242,0.4); }
+    50% { box-shadow: 0 8px 24px rgba(191,90,242,0.7), 0 0 0 12px rgba(191,90,242,0.1); }
+  }
+  .ai-chat-panel {
+    position: fixed; bottom: 90px; right: 24px; width: 380px;
+    max-width: calc(100vw - 48px); height: 540px; max-height: calc(100vh - 120px);
+    background: var(--surface); border-radius: 16px; box-shadow: var(--shadow-xl);
+    border: 1px solid var(--border); z-index: 800; display: none; flex-direction: column;
+    animation: chatIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .ai-chat-panel.active { display: flex; }
+  @keyframes chatIn { from { opacity: 0; transform: translateY(20px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+  .breadcrumbs { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-2); }
+  .breadcrumbs a { color: var(--text-2); cursor: pointer; transition: color 0.15s; }
+  .breadcrumbs a:hover { color: var(--accent); }
+  .breadcrumbs .current { color: var(--text); font-weight: 500; }
+
+  .yoy-up { color: var(--green); }
+  .yoy-down { color: var(--red); }
+
+  kbd {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; padding: 2px 6px;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 4px; color: var(--text-2);
+  }
+
+  .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; animation: livePulse 2s infinite; }
+  @keyframes livePulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(48,209,88,0.7); }
+    50% { box-shadow: 0 0 0 6px rgba(48,209,88,0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="p-5 border-b border-[var(--border)]">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[var(--accent)] to-[var(--purple)] flex items-center justify-center">
+          <i data-lucide="zap" class="w-4 h-4 text-white"></i>
+        </div>
+        <div>
+          <div class="font-semibold text-[15px] leading-tight">SinoRus</div>
+          <div class="text-[11px] text-[var(--text-2)] leading-tight">Neural OS · v4.2</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="flex-1 p-3 overflow-y-auto" id="nav-menu">
+      <div class="text-[10px] font-semibold text-[var(--text-3)] uppercase tracking-wider px-3 py-2">Основное</div>
+      <div class="nav-item active" data-view="dashboard"><i data-lucide="layout-dashboard" class="w-4 h-4"></i>Дашборд</div>
+      <div class="nav-item" data-view="assets"><i data-lucide="server" class="w-4 h-4"></i>Активы (ДГУ)<span class="ml-auto badge badge-gray">163</span></div>
+      <div class="nav-item" data-view="twin"><i data-lucide="cpu" class="w-4 h-4"></i>Цифровой двойник</div>
+      <div class="nav-item" data-view="calendar"><i data-lucide="calendar" class="w-4 h-4"></i>Календарь Ганта</div>
+
+      <div class="text-[10px] font-semibold text-[var(--text-3)] uppercase tracking-wider px-3 py-2 mt-4">Операции</div>
+      <div class="nav-item" data-view="deals"><i data-lucide="briefcase" class="w-4 h-4"></i>Сделки<span class="ml-auto badge badge-blue">24</span></div>
+      <div class="nav-item" data-view="calculator"><i data-lucide="calculator" class="w-4 h-4"></i>AI-Калькулятор</div>
+      <div class="nav-item" data-view="logistics"><i data-lucide="truck" class="w-4 h-4"></i>Логистика</div>
+      <div class="nav-item" data-view="service"><i data-lucide="wrench" class="w-4 h-4"></i>ТО и Сервис</div>
+      <div class="nav-item" data-view="consumables"><i data-lucide="package" class="w-4 h-4"></i>Расходники</div>
+
+      <div class="text-[10px] font-semibold text-[var(--text-3)] uppercase tracking-wider px-3 py-2 mt-4">Аналитика</div>
+      <div class="nav-item" data-view="reports"><i data-lucide="bar-chart-3" class="w-4 h-4"></i>Отчёты</div>
+      <div class="nav-item" data-view="ai-insights"><i data-lucide="sparkles" class="w-4 h-4"></i>AI-инсайты<span class="ml-auto badge badge-purple">7</span></div>
+      <div class="nav-item" data-view="bitrix"><i data-lucide="workflow" class="w-4 h-4"></i>Битрикс24<span class="integration-dot ml-auto"></span></div>
+    </nav>
+
+    <div class="p-3 border-t border-[var(--border)]">
+      <button class="btn btn-secondary w-full justify-start mb-2" onclick="openModal('mobile-preview')">
+        <i data-lucide="smartphone" class="w-4 h-4"></i>Мобильное приложение
+      </button>
+      <div class="flex items-center gap-2 p-2 rounded-lg hover:bg-[var(--surface-2)] cursor-pointer" onclick="openModal('profile')">
+        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Alex&backgroundColor=b6e3f4" class="w-8 h-8 rounded-full">
+        <div class="flex-1 min-w-0">
+          <div class="text-[13px] font-semibold truncate" id="user-name">Александр Волков</div>
+          <div class="text-[11px] text-[var(--text-2)] truncate" id="user-role">CEO · Собственник</div>
+        </div>
+        <i data-lucide="chevron-right" class="w-4 h-4 text-[var(--text-3)]"></i>
+      </div>
+    </div>
+  </aside>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="breadcrumbs" id="breadcrumbs">
+      <a onclick="switchView('dashboard')">SinoRus</a>
+      <i data-lucide="chevron-right" class="w-3 h-3"></i>
+      <a onclick="switchView('dashboard')">РФ</a>
+      <i data-lucide="chevron-right" class="w-3 h-3"></i>
+      <span class="current" id="bc-current">Дашборд</span>
+    </div>
+
+    <div class="flex-1 max-w-md mx-auto">
+      <div class="relative" onclick="openCommandPalette()">
+        <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-3)]"></i>
+        <input type="text" placeholder="Поиск: ДГУ, клиент, сделка..." class="input pl-9 pr-16" readonly>
+        <kbd class="absolute right-3 top-1/2 -translate-y-1/2">⌘K</kbd>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <select id="currency-switcher" class="input select" style="width: 90px;">
+        <option value="RUB">₽ RUB</option>
+        <option value="USD">$ USD</option>
+        <option value="CNY">¥ CNY</option>
+      </select>
+
+      <button class="btn btn-icon btn-ghost" onclick="toggleTheme()">
+        <i data-lucide="moon" class="w-4 h-4" id="theme-icon"></i>
+      </button>
+
+      <select id="role-switcher" class="input select" style="width: 180px;">
+        <option value="ceo">👔 CEO / Собственник</option>
+        <option value="head">🎯 Руководитель департамента</option>
+        <option value="manager">💼 Менеджер по аренде</option>
+        <option value="logist">🚚 Логист</option>
+        <option value="engineer">🔧 Сервисный инженер</option>
+      </select>
+
+      <button class="btn btn-icon btn-ghost" onclick="openModal('shortcuts')"><i data-lucide="keyboard" class="w-4 h-4"></i></button>
+      <button class="btn btn-icon btn-ghost relative" onclick="openModal('notifications')">
+        <i data-lucide="bell" class="w-4 h-4"></i>
+        <span class="absolute top-1 right-1 w-2 h-2 bg-[var(--red)] rounded-full"></span>
+      </button>
+      <button class="btn btn-icon btn-ghost" onclick="openModal('settings')"><i data-lucide="settings" class="w-4 h-4"></i></button>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="main" id="main-content">
+
+    <!-- DASHBOARD -->
+    <div class="view active" id="view-dashboard">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h1 class="text-[22px] font-bold tracking-tight" id="dash-title">Обзор холдинга</h1>
+          <p class="text-[13px] text-[var(--text-2)] mt-1 flex items-center gap-2">
+            <span class="live-dot"></span>
+            Обновлено <span id="last-update">только что</span> · <span class="text-[var(--green)]">Все системы онлайн</span>
+          </p>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-secondary"><i data-lucide="download" class="w-4 h-4"></i>Экспорт</button>
+          <button class="btn btn-primary" onclick="openModal('ai-summary')"><i data-lucide="sparkles" class="w-4 h-4"></i>AI-сводка</button>
+        </div>
+      </div>
+
+      <div class="card p-4 mb-5 border-l-4 border-l-[var(--purple)] bg-gradient-to-r from-[rgba(191,90,242,0.05)] to-transparent cursor-pointer card-hover" onclick="openModal('ai-alert')">
+        <div class="flex items-start gap-3">
+          <div class="w-9 h-9 rounded-lg bg-[rgba(191,90,242,0.1)] flex items-center justify-center flex-shrink-0">
+            <i data-lucide="brain" class="w-4 h-4 text-[var(--purple)]"></i>
+          </div>
+          <div class="flex-1">
+            <div class="flex items-center gap-2">
+              <span class="font-semibold text-[13px]">AI обнаружил 3 аномалии</span>
+              <span class="badge badge-purple">Требует внимания</span>
+            </div>
+            <p class="text-[12px] text-[var(--text-2)] mt-1">Прогноз отказа подшипника на CHN-250-0893 (вероятность 92%, RUL 68ч). Аномалия расхода топлива на 2 ДГУ. Клиент «Мостоотряд-99» — риск оттока 34%.</p>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-[var(--text-3)] mt-1"></i>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-4 gap-4 mb-5" id="kpi-grid"></div>
+
+      <div class="card p-5 mb-5">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="font-semibold text-[15px]">Heatmap утилизации парка</h3>
+            <p class="text-[12px] text-[var(--text-2)]">Загрузка по часам и дням недели · Среднее за месяц</p>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] text-[var(--text-2)]">
+            <span>0%</span>
+            <div class="flex gap-0.5">
+              <div class="w-3 h-3 rounded bg-[var(--surface-2)]"></div>
+              <div class="w-3 h-3 rounded" style="background: rgba(0,122,255,0.25)"></div>
+              <div class="w-3 h-3 rounded" style="background: rgba(0,122,255,0.5)"></div>
+              <div class="w-3 h-3 rounded" style="background: rgba(0,122,255,0.75)"></div>
+              <div class="w-3 h-3 rounded bg-[var(--accent)]"></div>
+            </div>
+            <span>100%</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-[60px_1fr] gap-2">
+          <div class="space-y-2 text-[11px] text-[var(--text-2)] text-right pr-2">
+            <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+          </div>
+          <div class="space-y-2" id="heatmap-body"></div>
+        </div>
+        <div class="flex justify-between mt-3 text-[10px] text-[var(--text-3)] mono">
+          <span>00</span><span>03</span><span>06</span><span>09</span><span>12</span><span>15</span><span>18</span><span>21</span><span>24</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-4 mb-5">
+        <div class="card p-5 col-span-2">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-semibold text-[15px]">Выручка и маржа</h3>
+              <p class="text-[12px] text-[var(--text-2)]">Динамика за период</p>
+            </div>
+            <div class="flex gap-1 bg-[var(--surface-2)] p-1 rounded-lg">
+              <button class="tab" onclick="changeChartPeriod('week', this)">Неделя</button>
+              <button class="tab active" onclick="changeChartPeriod('month', this)">Месяц</button>
+              <button class="tab" onclick="changeChartPeriod('quarter', this)">Квартал</button>
+            </div>
+          </div>
+          <div class="chart-box" style="height: 260px;"><canvas id="chart-revenue"></canvas></div>
+        </div>
+
+        <div class="card p-5">
+          <h3 class="font-semibold text-[15px] mb-1">Утилизация парка</h3>
+          <p class="text-[12px] text-[var(--text-2)] mb-4">Распределение 163 ДГУ</p>
+          <div class="chart-box" style="height: 180px;"><canvas id="chart-util"></canvas></div>
+          <div class="space-y-2 mt-4">
+            <div class="flex items-center justify-between text-[12px]"><span class="flex items-center gap-2"><span class="dot dot-green"></span>В аренде</span><span class="font-semibold mono">142 (87%)</span></div>
+            <div class="flex items-center justify-between text-[12px]"><span class="flex items-center gap-2"><span class="dot dot-gray"></span>Свободны</span><span class="font-semibold mono">14 (9%)</span></div>
+            <div class="flex items-center justify-between text-[12px]"><span class="flex items-center gap-2"><span class="dot dot-orange"></span>На ТО</span><span class="font-semibold mono">7 (4%)</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-4">
+        <div class="card col-span-2 overflow-hidden">
+          <div class="p-5 pb-3 flex items-center justify-between">
+            <h3 class="font-semibold text-[15px]">Последние события</h3>
+            <button class="btn btn-ghost text-[12px]">Все события →</button>
+          </div>
+          <div class="table-wrapper">
+            <table class="table">
+              <thead><tr><th>Время</th><th>Событие</th><th>Объект</th><th>Клиент</th><th>Статус</th></tr></thead>
+              <tbody id="events-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-semibold text-[15px]">Топ клиенты</h3>
+            <span class="text-[11px] text-[var(--text-2)]">LTV</span>
+          </div>
+          <div class="space-y-3" id="top-clients"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ASSETS -->
+    <div class="view" id="view-assets">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h1 class="text-[22px] font-bold tracking-tight">Активы · Цифровые двойники</h1>
+          <p class="text-[13px] text-[var(--text-2)] mt-1">163 единицы техники · 4 склада · 2 страны</p>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-secondary"><i data-lucide="filter" class="w-4 h-4"></i>Фильтры</button>
+          <button class="btn btn-secondary"><i data-lucide="columns" class="w-4 h-4"></i>Сравнить</button>
+          <button class="btn btn-primary"><i data-lucide="plus" class="w-4 h-4"></i>Добавить ДГУ</button>
+        </div>
+      </div>
+
+      <div class="flex gap-2 mb-4">
+        <button class="tab active">Все <span class="text-[var(--text-3)]">163</span></button>
+        <button class="tab">В аренде <span class="text-[var(--text-3)]">142</span></button>
+        <button class="tab">Свободны <span class="text-[var(--text-3)]">14</span></button>
+        <button class="tab">На ТО <span class="text-[var(--text-3)]">7</span></button>
+        <button class="tab">Проблемы <span class="text-[var(--red)]">3</span></button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-4" id="assets-grid"></div>
+    </div>
+
+    <!-- DIGITAL TWIN -->
+    <div class="view" id="view-twin">
+      <div class="flex items-center gap-3 mb-6">
+        <button class="btn btn-icon btn-secondary" onclick="switchView('assets')"><i data-lucide="arrow-left" class="w-4 h-4"></i></button>
+        <div class="flex-1">
+          <div class="flex items-center gap-2">
+            <h1 class="text-[22px] font-bold tracking-tight">SDEC SDG-250S</h1>
+            <span class="badge badge-green"><span class="dot dot-green mr-1"></span>В аренде</span>
+            <span class="badge badge-blue"><span class="live-dot mr-1"></span>IoT Online</span>
+          </div>
+          <p class="text-[13px] text-[var(--text-2)] mt-1 mono">S/N: CHN-250-0893 · 250 кВт · 2021 · Склад «Химки-4»</p>
+        </div>
+        <button class="btn btn-secondary"><i data-lucide="qr-code" class="w-4 h-4"></i>QR-паспорт</button>
+        <button class="btn btn-primary" onclick="openModal('create-to')"><i data-lucide="wrench" class="w-4 h-4"></i>Запланировать ТО</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-4">
+        <div class="col-span-2 space-y-4">
+          <div class="card p-5">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <h3 class="font-semibold text-[15px]">Телеметрия</h3>
+                <span class="flex items-center gap-1 text-[11px] text-[var(--green)]"><span class="live-dot"></span>LIVE</span>
+              </div>
+              <span class="text-[11px] text-[var(--text-2)] mono">Обновление: <span id="telemetry-time">2 сек</span> назад</span>
+            </div>
+            <div class="grid grid-cols-4 gap-3" id="telemetry-grid"></div>
+          </div>
+
+          <div class="card p-5 border-l-4 border-l-[var(--purple)]">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-lg bg-[rgba(191,90,242,0.1)] flex items-center justify-center flex-shrink-0">
+                <i data-lucide="brain-circuit" class="w-5 h-5 text-[var(--purple)]"></i>
+              </div>
+              <div class="flex-1">
+                <div class="flex items-center gap-2 mb-1">
+                  <h3 class="font-semibold text-[14px]">Предиктивная диагностика</h3>
+                  <span class="badge badge-red">Критично</span>
+                </div>
+                <p class="text-[13px] text-[var(--text-2)] mb-3">Модель LSTM проанализировала 14 400 точек телеметрии за 60 дней.</p>
+
+                <div class="bg-[var(--surface-2)] rounded-lg p-3 space-y-3">
+                  <div class="flex items-start justify-between">
+                    <div>
+                      <div class="text-[13px] font-semibold">⚠️ Подшипник генератора</div>
+                      <div class="text-[12px] text-[var(--text-2)] mt-0.5">RUL: <b class="mono text-[var(--red)]">68 часов</b> · Вероятность отказа: <b class="mono">92%</b></div>
+                    </div>
+                    <button class="btn btn-primary text-[12px]" onclick="openModal('create-to')">Создать ТО</button>
+                  </div>
+                  <div class="divider !my-2"></div>
+                  <div class="flex items-start justify-between">
+                    <div>
+                      <div class="text-[13px] font-semibold">💧 Плановое ТО-200</div>
+                      <div class="text-[12px] text-[var(--text-2)] mt-0.5">До ТО: <b class="mono text-[var(--orange)]">48 м/ч</b> · Замена масла + 3 фильтра</div>
+                    </div>
+                    <button class="btn btn-secondary text-[12px]">Объединить</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="card p-5">
+              <h3 class="font-semibold text-[14px] mb-3">Нагрузка (7 дней)</h3>
+              <div class="chart-box" style="height: 180px;"><canvas id="chart-load"></canvas></div>
+            </div>
+            <div class="card p-5">
+              <h3 class="font-semibold text-[14px] mb-3">Топливная эффективность</h3>
+              <div class="chart-box" style="height: 180px;"><canvas id="chart-fuel"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <div class="card p-5">
+            <h3 class="font-semibold text-[14px] mb-3">Коммерция</h3>
+            <div class="space-y-2.5 text-[13px]">
+              <div class="flex justify-between"><span class="text-[var(--text-2)]">Арендатор</span><span class="font-medium">ООО «СтройТех»</span></div>
+              <div class="flex justify-between"><span class="text-[var(--text-2)]">Период</span><span class="font-medium mono">01.08 — 30.09</span></div>
+              <div class="flex justify-between"><span class="text-[var(--text-2)]">Ставка</span><span class="font-medium mono text-[var(--green)]">2 450 ₽/ч</span></div>
+              <div class="flex justify-between"><span class="text-[var(--text-2)]">Нагрузка</span><span class="font-medium mono">74%</span></div>
+              <div class="divider !my-2"></div>
+              <div class="flex justify-between items-end">
+                <span class="text-[var(--text-2)]">Выручено MTD</span>
+                <span class="text-[20px] font-bold mono">742K ₽</span>
+              </div>
+              <div class="progress mt-2"><div class="progress-bar" style="width: 68%; background: var(--accent)"></div></div>
+              <div class="text-[11px] text-[var(--text-2)] mt-1">Прогноз за контракт: <b class="mono">1.09M ₽</b></div>
+            </div>
+          </div>
+
+          <div class="card p-5">
+            <h3 class="font-semibold text-[14px] mb-3">История ТО</h3>
+            <div class="space-y-3">
+              <div class="flex gap-3">
+                <div class="w-1 bg-[var(--green)] rounded-full"></div>
+                <div class="flex-1">
+                  <div class="text-[13px] font-medium">ТО-100 · Замена масла</div>
+                  <div class="text-[11px] text-[var(--text-2)] mono">12.07.2024 · Инж. Петров И.</div>
+                </div>
+              </div>
+              <div class="flex gap-3">
+                <div class="w-1 bg-[var(--green)] rounded-full"></div>
+                <div class="flex-1">
+                  <div class="text-[13px] font-medium">Замена воздушного фильтра</div>
+                  <div class="text-[11px] text-[var(--text-2)] mono">28.05.2024 · Инж. Иванов С.</div>
+                </div>
+              </div>
+              <div class="flex gap-3">
+                <div class="w-1 bg-[var(--orange)] rounded-full"></div>
+                <div class="flex-1">
+                  <div class="text-[13px] font-medium">Ремонт стартера</div>
+                  <div class="text-[11px] text-[var(--text-2)] mono">14.03.2024 · 18 400 ₽</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card p-5">
+            <h3 class="font-semibold text-[14px] mb-3">Документы</h3>
+            <div class="space-y-2">
+              <a class="flex items-center gap-2 p-2 rounded-lg hover:bg-[var(--surface-2)] cursor-pointer">
+                <i data-lucide="file-text" class="w-4 h-4 text-[var(--accent)]"></i>
+                <div class="flex-1 min-w-0"><div class="text-[12px] font-medium truncate">Паспорт ДГУ.pdf</div><div class="text-[10px] text-[var(--text-2)]">2.4 MB</div></div>
+                <i data-lucide="download" class="w-3 h-3 text-[var(--text-3)]"></i>
+              </a>
+              <a class="flex items-center gap-2 p-2 rounded-lg hover:bg-[var(--surface-2)] cursor-pointer">
+                <i data-lucide="file-check" class="w-4 h-4 text-[var(--green)]"></i>
+                <div class="flex-1 min-w-0"><div class="text-[12px] font-medium truncate">Акт ТО-100.pdf</div><div class="text-[10px] text-[var(--text-2)]">1.1 MB</div></div>
+                <i data-lucide="download" class="w-3 h-3 text-[var(--text-3)]"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CALENDAR GANTT -->
+    <div class="view" id="view-calendar">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h1 class="text-[22px] font-bold tracking-tight">Календарь занятости</h1>
+          <p class="text-[13px] text-[var(--text-2)] mt-1">Август 2024 · Горизонт планирования</p>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-icon btn-secondary"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+          <button class="btn btn-secondary">Сегодня</button>
+          <button class="btn btn-icon btn-secondary"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+          <button class="btn btn-primary"><i data-lucide="plus" class="w-4 h-4"></i>Бронирование</button>
+        </div>
+      </div>
+
+      <div class="card overflow-hidden">
+        <div class="border-b border-[var(--border)]">
+          <div class="grid grid-cols-[220px_1fr]">
+            <div class="p-3 border-r border-[var(--border)] text-[11px] font-semibold text-[var(--text-2)] uppercase">ДГУ</div>
+            <div class="flex text-[11px] text-[var(--text-2)] font-medium" id="gantt-header"></div>
+          </div>
+        </div>
+        <div class="gantt-wrapper" id="gantt-body" style="max-height: 500px; overflow-y: auto;"></div>
+      </div>
+
+      <div class="flex gap-4 mt-4 text-[12px] text-[var(--text-2)]">
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-[var(--accent)]"></span>Аренда</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-[var(--text-3)]"></span>Свободен</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-[var(--orange)]"></span>ТО</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-[var(--red)]"></span>Просрочен</span>
+      </div>
+    </div>
+
+    <!-- DEALS KANBAN -->
+    <div class="view" id="view-deals">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h1 class="text-[22px] font-bold tracking-tight">Сделки · Pipeline</h1>
+          <p class="text-[13px] text-[var(--text-2)] mt-1">Синхронизировано с Битрикс24 · <span class="integration-dot"></span> 24 активных сделки</p>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('new-deal')"><i data-lucide="plus" class="w-4 h-4"></i>Новая сделка</button>
+      </div>
+
+      <div class="grid grid-cols-4 gap-4" id="kanban-board"></div>
+    </div>
+
+    <!-- CALCULATOR -->
+    <div class="view" id="view-calculator">
+      <div class="max-w-6xl mx-auto">
+        <div class="mb-6">
+          <h1 class="text-[22px] font-bold tracking-tight">AI-Калькулятор аренды</h1>
+          <p class="text-[13px] text-[var(--text-2)] mt-1">Динамическое ценообразование + What-if анализ</p>
+        </div>
+
+        <div class="grid grid-cols-5 gap-4">
+          <div class="card p-5 col-span-2">
+            <h3 class="font-semibold text-[14px] mb-4">Параметры запроса</h3>
+            <div class="space-y-3">
+              <div>
+                <label class="text-[12px] text-[var(--text-2)] font-medium">Мощность нагрузки, кВт</label>
+                <input type="number" value="200" class="input mt-1" id="calc-power">
+              </div>
+              <div>
+                <label class="text-[12px] text-[var(--text-2)] font-medium">Срок аренды, дней</label>
+                <input type="number" value="30" class="input mt-1" id="calc-days">
+              </div>
+              <div>
+                <label class="text-[12px] text-[var(--text-2)] font-medium">Регион доставки</label>
+                <select class="input select mt-1">
+                  <option>Москва и МО</option><option>Санкт-Петербург</option><option>Казань</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[12px] text-[var(--text-2)] font-medium block mb-2">Дополнительно</label>
+                <label class="flex items-center gap-2 text-[13px]"><input type="checkbox" checked> ПНР</label>
+                <label class="flex items-center gap-2 text-[13px] mt-1"><input type="checkbox"> Топливный сервис</label>
+                <label class="flex items-center gap-2 text-[13px] mt-1"><input type="checkbox" checked> Наша логистика</label>
+              </div>
+              <button class="btn btn-primary w-full justify-center" onclick="calculateRental()"><i data-lucide="sparkles" class="w-4 h-4"></i>AI-расчёт</button>
+            </div>
+          </div>
+
+          <div class="col-span-3 space-y-4">
+            <div class="card p-5 border-l-4 border-l-[var(--purple)]">
+              <div class="flex items-center gap-2 mb-3">
+                <i data-lucide="sliders" class="w-4 h-4 text-[var(--purple)]"></i>
+                <h3 class="font-semibold text-[14px]">What-if анализ</h3>
+                <span class="badge badge-purple">Интерактивно</span>
+              </div>
+              <div class="mb-3">
+                <div class="flex justify-between text-[12px] mb-2">
+                  <span class="text-[var(--text-2)]">Скидка / Наценка</span>
+                  <span class="font-semibold mono" id="discount-label">0%</span>
+                </div>
+                <input type="range" min="-15" max="15" value="0" class="slider" id="discount-slider" oninput="updateWhatIf(this.value)">
+                <div class="flex justify-between text-[10px] text-[var(--text-3)] mt-1">
+                  <span>-15% (скидка)</span><span>0</span><span>+15% (наценка)</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-3 text-center">
+                <div class="p-2 bg-[var(--surface-2)] rounded-lg">
+                  <div class="text-[10px] text-[var(--text-2)]">Итого клиенту</div>
+                  <div class="text-[16px] font-bold mono" id="whatif-total">2 002 920 ₽</div>
+                </div>
+                <div class="p-2 bg-[var(--surface-2)] rounded-lg">
+                  <div class="text-[10px] text-[var(--text-2)]">Маржа</div>
+                  <div class="text-[16px] font-bold mono" id="whatif-margin">29.5%</div>
+                </div>
+                <div class="p-2 bg-[var(--surface-2)] rounded-lg">
+                  <div class="text-[10px] text-[var(--text-2)]">Вероятность</div>
+                  <div class="text-[16px] font-bold mono" id="whatif-prob">68%</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card p-5">
+              <div class="flex items-center gap-2 mb-3">
+                <h3 class="font-semibold text-[14px]">Рекомендация AI</h3>
+                <span class="badge badge-purple">Оптимизировано</span>
+              </div>
+              <div class="flex gap-4 items-center">
+                <div class="w-20 h-20 bg-[var(--surface-2)] rounded-lg flex items-center justify-center">
+                  <i data-lucide="server" class="w-8 h-8 text-[var(--text-3)]"></i>
+                </div>
+                <div class="flex-1">
+                  <div class="font-semibold">SDEC SDG-250S</div>
+                  <div class="text-[12px] text-[var(--text-2)]">250 кВт · 2021 · Свободен на складе «Химки-4»</div>
+                  <div class="flex gap-2 mt-2">
+                    <span class="badge badge-green">Доступен</span>
+                    <span class="badge badge-blue">2 шт. в парке</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card p-5">
+              <h3 class="font-semibold text-[14px] mb-4">Детализация стоимости</h3>
+              <div class="space-y-2 text-[13px]">
+                <div class="flex justify-between"><span class="text-[var(--text-2)]">Аренда (30 дн × 24 ч × 2 450 ₽)</span><span class="mono font-medium">1 764 000 ₽</span></div>
+                <div class="flex justify-between"><span class="text-[var(--text-2)]">Доставка</span><span class="mono font-medium">24 500 ₽</span></div>
+                <div class="flex justify-between"><span class="text-[var(--text-2)]">ПНР + сервис</span><span class="mono font-medium">62 000 ₽</span></div>
+                <div class="flex justify-between"><span class="text-[var(--text-2)]">AI-премия за загрузку</span><span class="mono font-medium text-[var(--orange)]">+8%</span></div>
+                <div class="divider"></div>
+                <div class="flex justify-between items-end">
+                  <span class="font-semibold">Итого клиенту</span>
+                  <span class="text-[22px] font-bold mono">2 002 920 ₽</span>
+                </div>
+                <div class="flex justify-between text-[12px]">
+                  <span class="text-[var(--text-2)]">Маржа</span>
+                  <span class="mono font-semibold text-[var(--green)]">29.5% · 590 920 ₽</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2 mt-4">
+                <button class="btn btn-primary justify-center" onclick="showToast('КП создано в Битрикс24', 'success')"><i data-lucide="send" class="w-4 h-4"></i>В Битрикс</button>
+                <button class="btn btn-secondary justify-center" onclick="showToast('КП отправлено в WhatsApp', 'success')"><i data-lucide="message-circle" class="w-4 h-4"></i>WhatsApp</button>
+                <button class="btn btn-secondary justify-center" onclick="showToast('КП отправлено в Telegram', 'success')"><i data-lucide="send" class="w-4 h-4"></i>Telegram</button>
+              </div>
+            </div>
+
+            <div class="card p-5">
+              <h3 class="font-semibold text-[14px] mb-3">История расчётов</h3>
+              <div class="space-y-2">
+                <div class="flex items-center justify-between p-2 hover:bg-[var(--surface-2)] rounded-lg cursor-pointer">
+                  <div><div class="text-[13px] font-medium">ГазПромСтрой · 200 кВт · 30 дн</div><div class="text-[11px] text-[var(--text-2)]">Сегодня, 14:32</div></div>
+                  <div class="text-right"><div class="font-bold mono">2.0M ₽</div><div class="text-[11px] text-[var(--green)]">29.5%</div></div>
+                </div>
+                <div class="flex items-center justify-between p-2 hover:bg-[var(--surface-2)] rounded-lg cursor-pointer">
+                  <div><div class="text-[13px] font-medium">Мостоотряд-99 · 330 кВт · 45 дн</div><div class="text-[11px] text-[var(--text-2)]">Вчера, 11:18</div></div>
+                  <div class="text-right"><div class="font-bold mono">3.8M ₽</div><div class="text-[11px] text-[var(--green)]">31.2%</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOGISTICS -->
+    <div class="view" id="view-logistics">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h1 class="text-[22px] font-bold tracking-tight">Логистика</h1>
+          <p class="text-[13px] text-[var(--text-2)] mt-1">7 доставок в работе · 3 возврата сегодня</p>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-secondary"><i data-lucide="list" class="w-4 h-4"></i>Список</button>
+          <button class="btn btn-primary"><i data-lucide="plus" class="w-4 h-4"></i>Новая доставка</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-4 mb-4">
+        <div class="card p-4"><div class="kpi-label">В пути</div><div class="kpi-value mt-1 mono text-[var(--accent)]">7</div></div>
+        <div class="card p-4"><div class="kpi-label">Доставлено сегодня</div><div class="kpi-value mt-1 mono text-[var(--green)]">4</div></div>
+        <div class="card p-4"><div class="kpi-label">Среднее время</div><div class="kpi-value mt-1 mono">4.2ч</div></div>
+      </div>
+
+      <div class="card p-5 mb-4">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-semibold text-[14px]">Карта доставок (Яндекс.Карты)</h3>
+          <div class="flex gap-2 text-[12px]">
+            <span class="flex items-center gap-1"><span class="dot dot-blue"></span>В пути (4)</span>
+            <span class="flex items-center gap-1"><span class="dot dot-green"></span>Доставлено (3)</span>
+            <span class="flex items-center gap-1"><span class="dot dot-orange"></span>Ожидает (2)</span>
+          </div>
+        </div>
+        <div class="map-placeholder">
+          <div class="map-marker" style="top: 30%; left: 40%;" onclick="showToast('CHN-250-0893 · В пути · ETA 14:30', 'info')"><i data-lucide="truck" class="w-4 h-4"></i></div>
+          <div class="map-marker" style="top: 45%; left: 55%;" onclick="showToast('RUS-300-1247 · Ожидает · ETA 16:00', 'info')"><i data-lucide="truck" class="w-4 h-4"></i></div>
+          <div class="map-marker" style="top: 60%; left: 35%; background: var(--green);" onclick="showToast('CHN-500-0412 · Доставлен', 'success')"><i data-lucide="check" class="w-4 h-4"></i></div>
+          <div class="map-marker" style="top: 25%; left: 65%; background: var(--orange);" onclick="showToast('SDG-300-1247 · Ожидает погрузки', 'info')"><i data-lucide="package" class="w-4 h-4"></i></div>
+          <div class="map-marker" style="top: 50%; left: 70%;" onclick="showToast('QAS-250 · В пути · ETA 15:20', 'info')"><i data-lucide="truck" class="w-4 h-4"></i></div>
+          <svg class="absolute inset-0 w-full h-full opacity-20" xmlns="http://www.w3.org/2000/svg">
+            <defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" stroke-width="0.5"/></pattern></defs>
+            <rect width="100%" height="100%" fill="url(#grid)" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="card overflow-hidden">
+        <div class="table-wrapper">
+          <table class="table">
+            <thead><tr><th><input type="checkbox"></th><th>ДГУ</th><th>Клиент</th><th>Адрес</th><th>Транспорт</th><th>Статус</th><th>ETA</th><th></th></tr></thead>
+            <tbody>
+              <tr><td><input type="checkbox"></td><td class="mono font-medium">CHN-250-0893</td><td>ООО «СтройТех»</td><td>г. Москва, Промышленная 12</td><td class="mono">А 123 ВС 77</td><td><span class="badge badge-blue">В пути</span></td><td class="mono">14:30</td><td><button class="btn btn-ghost btn-icon"><i data-lucide="more-horizontal" class="w-4 h-4"></i></button></td></tr>
+              <tr><td><input type="checkbox"></td><td class="mono font-medium">RUS-300-1247</td><td>АО «Мостоотряд-99»</td><td>МО, г. Химки, склад №4</td><td class="mono">В 456 ОР 50</td><td><span class="badge badge-orange">Ожидает</span></td><td class="mono">16:00</td><td><button class="btn btn-ghost btn-icon"><i data-lucide="more-horizontal" class="w-4 h-4"></i></button></td></tr>
+              <tr><td><input type="checkbox"></td><td class="mono font-medium">CHN-500-0412</td><td>ПАО «ЭнергоМир»</td><td>г. Казань, ул. Заводская 8</td><td class="mono">С 789 КТ 16</td><td><span class="badge badge-green">Доставлен</span></td><td class="mono">—</td><td><button class="btn btn-ghost btn-icon"><i data-lucide="more-horizontal" class="w-4 h-4"></i></button></td></tr>
+              <tr><td><input type="checkbox"></td><td class="mono font-medium">SWE-250-0124</td><td>ПАО «РосАтом»</td><td>г. Обнинск, пр. Ленина 55</td><td class="mono">Е 321 МН 77</td><td><span class="badge badge-blue">В пути</span></td><td class="mono">15:20</td><td><button class="btn btn-ghost btn-icon"><i data-lucide="more-horizontal" class="w-4 h-4"></i></button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SERVICE -->
+    <div class="view" id="view-service">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h1 class="text-[22px] font-bold tracking-tight">ТО и Сервис</h1>
+          <p class="text-[13px] text-[var(--text-2)] mt-1">12 активных заявок · 3 аварийных</p>
+        </div>
+        <button class="btn btn-primary"><i data-lucide="plus" class="w-4 h-4"></i>Новая заявка</button>
+      </div>
+
+      <div class="grid grid-cols-4 gap-4" id="service-kanban"></div>
+    </div>
+
+    <!-- CONSUMABLES -->
+    <div class="view" id="view-consumables">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h1 class="text-[22px] font-bold tracking-tight">Склад расходников</h1>
+          <p class="text-[13px] text-[var(--text-2)] mt-1">AI-рекомендации по дозаказу на основе прогноза ТО</p>
+        </div>
+        <button class="btn btn-primary" onclick="showToast('Заявка поставщику сформирована', 'success')"><i data-lucide="shopping-cart" class="w-4 h-4"></i>Сформировать заказ</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div class="card overflow-hidden">
+          <div class="p-4 border-b border-[var(--border)]"><h3 class="font-semibold text-[14px]">Остатки на складе</h3></div>
+          <div class="table-wrapper">
+            <table class="table">
+              <thead><tr><th>Номенклатура</th><th>Остаток</th><th>Мин.</th><th>Статус</th></tr></thead>
+              <tbody>
+                <tr><td>Масло Shell Rimula 15W-40 (20л)</td><td class="mono">12</td><td class="mono">10</td><td><span class="badge badge-green">Норма</span></td></tr>
+                <tr><td>Фильтр масляный FG Wilson 26560136</td><td class="mono font-semibold text-[var(--orange)]">4</td><td class="mono">8</td><td><span class="badge badge-orange">Мало</span></td></tr>
+                <tr><td>Фильтр воздушный SDEC A135</td><td class="mono font-semibold text-[var(--red)]">2</td><td class="mono">6</td><td><span class="badge badge-red">Критично</span></td></tr>
+                <tr><td>Ремень генератора Gates 8PK1590</td><td class="mono">18</td><td class="mono">10</td><td><span class="badge badge-green">Норма</span></td></tr>
+                <tr><td>Антифриз Felix Carbox (10л)</td><td class="mono">8</td><td class="mono">5</td><td><span class="badge badge-green">Норма</span></td></tr>
+                <tr><td>Подшипник SKF 6308</td><td class="mono">6</td><td class="mono">4</td><td><span class="badge badge-green">Норма</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card p-5 border-l-4 border-l-[var(--purple)]">
+          <div class="flex items-center gap-2 mb-3">
+            <i data-lucide="sparkles" class="w-4 h-4 text-[var(--purple)]"></i>
+            <h3 class="font-semibold text-[14px]">AI-рекомендация по заказу</h3>
+          </div>
+          <p class="text-[12px] text-[var(--text-2)] mb-3">На основе прогноза ТО на 14 дней система рекомендует:</p>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between p-3 bg-[var(--surface-2)] rounded-lg">
+              <div><div class="text-[13px] font-medium">Фильтр масляный FG Wilson</div><div class="text-[11px] text-[var(--text-2)]">Нужно для 5 ДГУ (ТО в течение 10 дней)</div></div>
+              <div class="text-right"><div class="font-semibold mono">12 шт.</div><div class="text-[11px] text-[var(--text-2)] mono">≈ 48 000 ₽</div></div>
+            </div>
+            <div class="flex items-center justify-between p-3 bg-[var(--surface-2)] rounded-lg">
+              <div><div class="text-[13px] font-medium">Масло Shell Rimula 15W-40</div><div class="text-[11px] text-[var(--text-2)]">Плановая замена на 8 ДГУ</div></div>
+              <div class="text-right"><div class="font-semibold mono">16 канистр</div><div class="text-[11px] text-[var(--text-2)] mono">≈ 96 000 ₽</div></div>
+            </div>
+          </div>
+          <button class="btn btn-primary w-full justify-center mt-4" onclick="showToast('Заказ добавлен в корзину', 'success')">Добавить в заказ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORTS -->
+    <div class="view" id="view-reports">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h1 class="text-[22px] font-bold tracking-tight">Отчётность</h1>
+          <p class="text-[13px] text-[var(--text-2)] mt-1">Готовые отчёты для собственников и руководства</p>
+        </div>
+        <div class="flex gap-2">
+          <select class="input select" style="width: 140px;"><option>Этот месяц</option><option>Квартал</option><option>Год</option></select>
+          <button class="btn btn-secondary"><i data-lucide="file-text" class="w-4 h-4"></i>PDF</button>
+          <button class="btn btn-secondary"><i data-lucide="table" class="w-4 h-4"></i>Excel</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div class="card p-5"><h3 class="font-semibold text-[14px] mb-3">Прибыль и маржа</h3><div class="chart-box" style="height: 220px;"><canvas id="chart-report-1"></canvas></div></div>
+        <div class="card p-5"><h3 class="font-semibold text-[14px] mb-3">Утилизация по ДГУ</h3><div class="chart-box" style="height: 220px;"><canvas id="chart-report-2"></canvas></div></div>
+        <div class="card p-5"><h3 class="font-semibold text-[14px] mb-3">LTV клиентов</h3><div class="chart-box" style="height: 220px;"><canvas id="chart-report-3"></canvas></div></div>
+        <div class="card p-5"><h3 class="font-semibold text-[14px] mb-3">Затраты на ТО</h3><div class="chart-box" style="height: 220px;"><canvas id="chart-report-4"></canvas></div></div>
+      </div>
+    </div>
+
+    <!-- AI INSIGHTS -->
+    <div class="view" id="view-ai-insights">
+      <div class="mb-6">
+        <h1 class="text-[22px] font-bold tracking-tight">AI-инсайты</h1>
+        <p class="text-[13px] text-[var(--text-2)] mt-1">Автоматически обнаруженные возможности и риски</p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 mb-5">
+        <div class="card p-4 text-center"><div class="kpi-label">Всего инсайтов</div><div class="kpi-value mt-1 mono">7</div></div>
+        <div class="card p-4 text-center"><div class="kpi-label">Критичных</div><div class="kpi-value mt-1 mono text-[var(--red)]">2</div></div>
+        <div class="card p-4 text-center"><div class="kpi-label">Потенциал экономии</div><div class="kpi-value mt-1 mono text-[var(--green)]">1.6M ₽</div></div>
+      </div>
+
+      <div class="space-y-3" id="ai-insights-list"></div>
+    </div>
+
+    <!-- BITRIX -->
+    <div class="view" id="view-bitrix">
+      <div class="mb-6">
+        <div class="flex items-center gap-2">
+          <h1 class="text-[22px] font-bold tracking-tight">Битрикс24 · Интеграция</h1>
+          <span class="badge badge-green"><span class="integration-dot mr-1"></span>Синхронизировано</span>
+        </div>
+        <p class="text-[13px] text-[var(--text-2)] mt-1">Двусторонняя синхронизация сделок, контактов и бизнес-процессов</p>
+      </div>
+
+      <div class="grid grid-cols-4 gap-4 mb-5">
+        <div class="card p-4"><div class="kpi-label">Сделок синхро</div><div class="kpi-value mt-1 mono text-[var(--green)]">248</div></div>
+        <div class="card p-4"><div class="kpi-label">Контактов</div><div class="kpi-value mt-1 mono">1 847</div></div>
+        <div class="card p-4"><div class="kpi-label">БП запущено</div><div class="kpi-value mt-1 mono">37</div></div>
+        <div class="card p-4"><div class="kpi-label">Ошибок за 24ч</div><div class="kpi-value mt-1 mono text-[var(--green)]">0</div></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div class="card overflow-hidden">
+          <div class="p-4 border-b border-[var(--border)] flex items-center justify-between">
+            <h3 class="font-semibold text-[14px]">Последние бизнес-процессы</h3>
+            <button class="btn btn-ghost text-[12px]">Все →</button>
+          </div>
+          <div class="p-2">
+            <div class="p-3 rounded-lg hover:bg-[var(--surface-2)] cursor-pointer">
+              <div class="flex items-center gap-2"><span class="dot dot-green"></span><span class="text-[13px] font-medium">Согласование КП</span><span class="badge badge-green ml-auto">Завершён</span></div>
+              <div class="text-[11px] text-[var(--text-2)] mt-1">Сделка #2847 · ООО «СтройТех» · 14 мин назад</div>
+            </div>
+            <div class="p-3 rounded-lg hover:bg-[var(--surface-2)] cursor-pointer">
+              <div class="flex items-center gap-2"><span class="dot dot-orange"></span><span class="text-[13px] font-medium">Проверка СБ</span><span class="badge badge-orange ml-auto">В работе</span></div>
+              <div class="text-[11px] text-[var(--text-2)] mt-1">Сделка #2851 · АО «Мостоотряд-99» · 1 ч назад</div>
+            </div>
+            <div class="p-3 rounded-lg hover:bg-[var(--surface-2)] cursor-pointer">
+              <div class="flex items-center gap-2"><span class="dot dot-green"></span><span class="text-[13px] font-medium">Выставление счёта</span><span class="badge badge-green ml-auto">Завершён</span></div>
+              <div class="text-[11px] text-[var(--text-2)] mt-1">Сделка #2845 · ПАО «ЭнергоМир» · 2 ч назад</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card p-5">
+          <h3 class="font-semibold text-[14px] mb-4">Маппинг полей</h3>
+          <div class="space-y-2 text-[12px]">
+            <div class="flex items-center justify-between p-2 bg-[var(--surface-2)] rounded"><span>Сделка.Стадия</span><i data-lucide="arrow-right-left" class="w-3 h-3 text-[var(--text-3)]"></i><span>Статус ДГУ</span></div>
+            <div class="flex items-center justify-between p-2 bg-[var(--surface-2)] rounded"><span>Сделка.Сумма</span><i data-lucide="arrow-right-left" class="w-3 h-3 text-[var(--text-3)]"></i><span>Выручка по активу</span></div>
+            <div class="flex items-center justify-between p-2 bg-[var(--surface-2)] rounded"><span>CRM.Контакт</span><i data-lucide="arrow-right-left" class="w-3 h-3 text-[var(--text-3)]"></i><span>Клиент в ДГУ</span></div>
+            <div class="flex items-center justify-between p-2 bg-[var(--surface-2)] rounded"><span>Задачи.ТО</span><i data-lucide="arrow-right-left" class="w-3 h-3 text-[var(--text-3)]"></i><span>Заявки на сервис</span></div>
+          </div>
+          <button class="btn btn-secondary w-full justify-center mt-4" onclick="showToast('Синхронизация выполнена', 'success')"><i data-lucide="refresh-cw" class="w-4 h-4"></i>Синхронизировать сейчас</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- COMMAND PALETTE -->
+<div class="cmd-palette" id="cmd-palette">
+  <div class="flex items-center border-b border-[var(--border)]">
+    <i data-lucide="search" class="w-4 h-4 ml-5 text-[var(--text-3)]"></i>
+    <input type="text" class="cmd-input" placeholder="Поиск ДГУ, клиентов, сделок, команд..." id="cmd-input" oninput="filterCmdResults(this.value)">
+    <kbd class="mr-5">ESC</kbd>
+  </div>
+  <div class="cmd-results" id="cmd-results"></div>
+</div>
+
+<!-- AI CHAT FAB -->
+<div class="ai-chat-fab" onclick="toggleAiChat()">
+  <i data-lucide="sparkles" class="w-6 h-6 text-white"></i>
+</div>
+
+<!-- AI CHAT PANEL -->
+<div class="ai-chat-panel" id="ai-chat-panel">
+  <div class="p-4 border-b border-[var(--border)] flex items-center justify-between bg-gradient-to-r from-[rgba(191,90,242,0.1)] to-[rgba(0,122,255,0.1)]">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[var(--purple)] to-[var(--accent)] flex items-center justify-center">
+        <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
+      </div>
+      <div>
+        <div class="font-semibold text-[14px]">AI-ассистент</div>
+        <div class="text-[11px] text-[var(--text-2)]">GPT-4 + ваши данные</div>
+      </div>
+    </div>
+    <button class="btn btn-icon btn-ghost" onclick="toggleAiChat()"><i data-lucide="x" class="w-4 h-4"></i></button>
+  </div>
+  <div class="flex-1 overflow-y-auto p-4 space-y-3" id="chat-messages">
+    <div class="flex gap-2">
+      <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-[var(--purple)] to-[var(--accent)] flex items-center justify-center flex-shrink-0">
+        <i data-lucide="sparkles" class="w-3 h-3 text-white"></i>
+      </div>
+      <div class="bg-[var(--surface-2)] p-3 rounded-lg rounded-tl-none max-w-[85%] text-[13px]">
+        Привет! Я AI-ассистент SinoRus. Могу помочь с аналитикой, прогнозами, созданием отчётов. Что вас интересует?
+      </div>
+    </div>
+  </div>
+  <div class="p-3 border-t border-[var(--border)]">
+    <div class="flex gap-2 mb-2 overflow-x-auto">
+      <button class="btn btn-secondary text-[11px] whitespace-nowrap" onclick="sendAiMessage('Какие ДГУ требуют ТО?')">🔧 ДГУ на ТО</button>
+      <button class="btn btn-secondary text-[11px] whitespace-nowrap" onclick="sendAiMessage('Прогноз выручки')">💰 Прогноз</button>
+      <button class="btn btn-secondary text-[11px] whitespace-nowrap" onclick="sendAiMessage('Риски оттока')">⚠️ Риски</button>
+    </div>
+    <div class="flex gap-2">
+      <input type="text" class="input" placeholder="Спросите AI..." id="chat-input" onkeypress="if(event.key==='Enter')sendAiMessage()">
+      <button class="btn btn-primary btn-icon" onclick="sendAiMessage()"><i data-lucide="send" class="w-4 h-4"></i></button>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-backdrop" id="modal-backdrop" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal-content"></div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ============ STATE ============
+const state = { role: 'ceo', view: 'dashboard', charts: {}, currency: 'RUB', theme: 'light' };
+
+// ============ ROLES ============
+const ROLES = {
+  ceo: { name: 'Александр Волков', role: 'CEO · Собственник', dashTitle: 'Обзор холдинга' },
+  head: { name: 'Елена Соколова', role: 'Руководитель департамента', dashTitle: 'Департамент ДГУ' },
+  manager: { name: 'Дмитрий Орлов', role: 'Менеджер по аренде', dashTitle: 'Мои сделки' },
+  logist: { name: 'Андрей Кузнецов', role: 'Логист', dashTitle: 'Логистика' },
+  engineer: { name: 'Иван Петров', role: 'Сервисный инженер', dashTitle: 'Мои заявки ТО' }
+};
+
+// ============ DATA ============
+const KPI_DATA = {
+  ceo: [
+    { label: 'Выручка MTD', value: '12.84M', unit: '₽', trend: '+12%', yoy: '+18%', trendUp: true, progress: 78 },
+    { label: 'EBITDA Margin', value: '24.5', unit: '%', trend: '-0.8%', yoy: '+2.1%', trendUp: false },
+    { label: 'Утилизация', value: '87.4', unit: '%', trend: '+2.3%', yoy: '+5.4%', trendUp: true, progress: 87 },
+    { label: 'Дебиторка', value: '3.2', unit: 'M ₽', trend: '+18%', yoy: '-12%', trendUp: false, alert: true }
+  ],
+  head: [
+    { label: 'Выручка', value: '12.84M', unit: '₽', trend: '+12%', yoy: '+18%', trendUp: true, progress: 78 },
+    { label: 'Среднее время КП', value: '2.4', unit: 'ч', trend: '-18%', yoy: '-32%', trendUp: true },
+    { label: 'Утилизация', value: '87.4', unit: '%', trend: '+2.3%', yoy: '+5.4%', trendUp: true, progress: 87 },
+    { label: 'Инциденты ТО', value: '3', unit: 'шт', trend: '+2', yoy: '-40%', trendUp: false, alert: true }
+  ],
+  manager: [
+    { label: 'Активные сделки', value: '24', unit: 'шт', trend: '+3', yoy: '+8', trendUp: true },
+    { label: 'Конверсия', value: '34', unit: '%', trend: '+4%', yoy: '+7%', trendUp: true },
+    { label: 'Средний чек', value: '840K', unit: '₽', trend: '+12%', yoy: '+22%', trendUp: true },
+    { label: 'Pipeline', value: '18.4M', unit: '₽', trend: '+2.1M', yoy: '+5.2M', trendUp: true }
+  ],
+  logist: [
+    { label: 'Доставок сегодня', value: '7', unit: 'шт', trend: '', trendUp: true },
+    { label: 'В пути', value: '4', unit: 'шт', trend: '', trendUp: true },
+    { label: 'Среднее время', value: '4.2', unit: 'ч', trend: '-12мин', trendUp: true },
+    { label: 'Опозданий', value: '0', unit: 'шт', trend: '', trendUp: true }
+  ],
+  engineer: [
+    { label: 'Моих заявок', value: '8', unit: 'шт', trend: '', trendUp: true },
+    { label: 'Срочных', value: '2', unit: 'шт', trend: '', trendUp: false, alert: true },
+    { label: 'Завершено', value: '3', unit: 'шт', trend: '', trendUp: true },
+    { label: 'Среднее время ТО', value: '2.1', unit: 'ч', trend: '-14мин', trendUp: true }
+  ]
+};
+
+const ASSETS = [
+  { model: 'SDEC SDG-250S', sn: 'CHN-250-0893', power: 250, hours: 1842, status: 'rented', client: 'ООО «СтройТех»', until: '30.09.2024', rate: '2 450 ₽/ч' },
+  { model: 'Atlas Copco QAS 250', sn: 'SWE-250-0124', power: 250, hours: 3421, status: 'free' },
+  { model: 'FG Wilson P330-1', sn: 'GBR-330-0587', power: 330, hours: 2156, status: 'rented', client: 'АО «Мостоотряд-99»', until: '15.10.2024', rate: '3 100 ₽/ч' },
+  { model: 'SDEC SDG-300S', sn: 'CHN-300-1247', power: 300, hours: 987, status: 'service', toUntil: '14.08.2024', progress: 65 },
+  { model: 'Cummins C500D5', sn: 'GBR-500-0412', power: 500, hours: 4521, status: 'rented', client: 'ПАО «ЭнергоМир»', until: '20.11.2024', rate: '4 800 ₽/ч' },
+  { model: 'SDMO J110K', sn: 'FRA-110-0234', power: 110, hours: 1234, status: 'free' }
+];
+
+const EVENTS = [
+  { time: '14:32', type: 'Новая сделка', icon: 'briefcase', color: 'blue', obj: 'SDG-250S · CHN-250-0893', client: 'ООО «ГазПромСтрой»', status: 'В работе' },
+  { time: '13:18', type: 'Отгрузка', icon: 'truck', color: 'green', obj: 'QAS-250 · SWE-250-0124', client: 'АО «Мостоотряд-99»', status: 'В пути' },
+  { time: '11:45', type: 'AI: Аномалия', icon: 'brain', color: 'purple', obj: 'SDG-250S · CHN-250-0893', client: '—', status: 'Критично' },
+  { time: '10:22', type: 'ТО завершено', icon: 'wrench', color: 'green', obj: 'P330-1 · GBR-330-0587', client: '—', status: 'Готов' },
+  { time: '09:05', type: 'Возврат', icon: 'rotate-ccw', color: 'orange', obj: 'C500D5 · GBR-500-0412', client: 'ПАО «ЭнергоМир»', status: 'Дефектовка' }
+];
+
+const CLIENTS = [
+  { name: 'ГазПромСтрой', ltv: '3.2M', pct: 85 },
+  { name: 'Мостоотряд-99', ltv: '2.8M', pct: 72 },
+  { name: 'ЭнергоМир', ltv: '1.9M', pct: 55 },
+  { name: 'СтройИнвест', ltv: '1.4M', pct: 40 },
+  { name: 'РосАтом', ltv: '1.1M', pct: 30 }
+];
+
+const AI_INSIGHTS = [
+  { icon: 'alert-triangle', color: 'red', title: 'Прогноз отказа подшипника', desc: 'CHN-250-0893 · RUL 68ч · Вероятность 92%', action: 'Создать ТО', impact: 'Предотвращённый убыток: ~480 000 ₽' },
+  { icon: 'trending-up', color: 'green', title: 'Возможность повышения цены', desc: 'Утилизация >85% 5 дней подряд. Можно повысить ставку на 8-12%', action: 'Применить', impact: 'Доп. выручка: ~1.2M ₽/мес' },
+  { icon: 'fuel', color: 'orange', title: 'Перерасход топлива', desc: '2 ДГУ работают на <20% нагрузки. Рекомендация: заменить на модели меньшей мощности', action: 'Заменить', impact: 'Экономия: ~180 000 ₽/мес' },
+  { icon: 'user-x', color: 'red', title: 'Риск оттока клиента', desc: '«Мостоотряд-99» — снижение активности на 40%, 2 просрочки оплаты', action: 'Связаться', impact: 'Под угрозой: 2.8M LTV' },
+  { icon: 'package', color: 'blue', title: 'Оптимизация склада', desc: '3 позиции расходников можно заказать оптом со скидкой 12%', action: 'Заказать', impact: 'Экономия: ~34 000 ₽' },
+  { icon: 'route', color: 'purple', title: 'Оптимизация логистики', desc: 'Объединение 3 доставок в МО в один рейс', action: 'Планировать', impact: 'Экономия: ~42 000 ₽' },
+  { icon: 'calendar', color: 'green', title: 'Сезонный прогноз', desc: 'Через 3 недели пик спроса (строительный сезон)', action: 'Запустить кампанию', impact: 'Прогноз: +2.4M ₽' }
+];
+
+const HEATMAP_DATA = [
+  [10,12,15,18,45,68,82,95,98,92,88,85,82,88,92,95,90,75,45,30,22,18,15,12],
+  [12,14,18,22,48,72,85,96,99,94,90,87,84,90,94,96,92,78,48,32,24,20,16,14],
+  [14,16,20,25,52,78,88,98,100,96,92,89,86,92,96,98,94,82,52,35,26,22,18,16],
+  [13,15,19,24,50,75,87,97,99,95,91,88,85,91,95,97,93,80,50,34,25,21,17,15],
+  [12,14,18,22,48,72,85,95,98,93,89,86,83,89,93,95,91,76,48,32,24,20,16,14],
+  [8,10,12,15,25,35,45,55,60,58,55,52,50,55,58,60,58,50,40,30,22,18,14,10],
+  [6,8,10,12,18,25,32,40,45,42,40,38,36,40,42,45,42,38,30,22,18,14,10,8]
+];
+
+const CMD_ITEMS = [
+  { type: 'action', icon: 'layout-dashboard', label: 'Перейти в Дашборд', action: () => switchView('dashboard') },
+  { type: 'action', icon: 'server', label: 'Все активы (ДГУ)', action: () => switchView('assets') },
+  { type: 'action', icon: 'cpu', label: 'Цифровой двойник CHN-250-0893', action: () => switchView('twin') },
+  { type: 'action', icon: 'calendar', label: 'Календарь Ганта', action: () => switchView('calendar') },
+  { type: 'action', icon: 'briefcase', label: 'Сделки', action: () => switchView('deals') },
+  { type: 'action', icon: 'calculator', label: 'AI-Калькулятор', action: () => switchView('calculator') },
+  { type: 'action', icon: 'truck', label: 'Логистика', action: () => switchView('logistics') },
+  { type: 'action', icon: 'wrench', label: 'ТО и Сервис', action: () => switchView('service') },
+  { type: 'action', icon: 'package', label: 'Склад расходников', action: () => switchView('consumables') },
+  { type: 'action', icon: 'bar-chart-3', label: 'Отчёты', action: () => switchView('reports') },
+  { type: 'action', icon: 'sparkles', label: 'AI-инсайты', action: () => switchView('ai-insights') },
+  { type: 'action', icon: 'workflow', label: 'Битрикс24', action: () => switchView('bitrix') },
+  { type: 'action', icon: 'smartphone', label: 'Мобильное приложение', action: () => openModal('mobile-preview') },
+  { type: 'action', icon: 'moon', label: 'Переключить тему', action: () => toggleTheme() },
+  { type: 'action', icon: 'download', label: 'Экспорт отчёта', action: () => showToast('Отчёт экспортирован', 'success') },
+  { type: 'asset', icon: 'server', label: 'SDEC SDG-250S · CHN-250-0893', sublabel: 'В аренде · СтройТех', action: () => switchView('twin') },
+  { type: 'asset', icon: 'server', label: 'Atlas Copco QAS 250 · SWE-250-0124', sublabel: 'Свободен', action: () => switchView('twin') },
+  { type: 'client', icon: 'building', label: 'ООО «ГазПромСтрой»', sublabel: 'LTV: 3.2M ₽', action: () => showToast('Открыт профиль клиента', 'info') },
+  { type: 'client', icon: 'building', label: 'АО «Мостоотряд-99»', sublabel: 'LTV: 2.8M ₽ · Риск оттока', action: () => showToast('Открыт профиль клиента', 'info') }
+];
+
+// ============ NAVIGATION ============
+function switchView(view) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const el = document.getElementById('view-' + view);
+  if (el) el.classList.add('active');
+
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const navItem = document.querySelector(`.nav-item[data-view="${view}"]`);
+  if (navItem) navItem.classList.add('active');
+
+  const viewNames = {
+    dashboard: 'Дашборд', assets: 'Активы', twin: 'Цифровой двойник',
+    calendar: 'Календарь Ганта', deals: 'Сделки', calculator: 'AI-Калькулятор',
+    logistics: 'Логистика', service: 'ТО и Сервис', consumables: 'Расходники',
+    reports: 'Отчёты', 'ai-insights': 'AI-инсайты', bitrix: 'Битрикс24'
+  };
+  document.getElementById('bc-current').textContent = viewNames[view] || view;
+
+  state.view = view;
+  renderView(view);
+  closeCommandPalette();
+}
+
+document.addEventListener('click', e => {
+  const navItem = e.target.closest('.nav-item[data-view]');
+  if (navItem) switchView(navItem.dataset.view);
+});
+
+// ============ ROLE SWITCHER ============
+document.getElementById('role-switcher').addEventListener('change', e => {
+  state.role = e.target.value;
+  applyRole();
+  showToast(`Роль: ${ROLES[state.role].role}`, 'info');
+});
+
+document.getElementById('currency-switcher').addEventListener('change', e => {
+  state.currency = e.target.value;
+  showToast(`Валюта: ${e.target.value}`, 'info');
+});
+
+function applyRole() {
+  const r = ROLES[state.role];
+  document.getElementById('user-name').textContent = r.name;
+  document.getElementById('user-role').textContent = r.role;
+  document.getElementById('dash-title').textContent = r.dashTitle;
+  renderView(state.view);
+}
+
+// ============ THEME ============
+function toggleTheme() {
+  state.theme = state.theme === 'light' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', state.theme);
+  const icon = document.getElementById('theme-icon');
+  icon.setAttribute('data-lucide', state.theme === 'light' ? 'moon' : 'sun');
+  lucide.createIcons();
+  renderView(state.view);
+  showToast(`Тема: ${state.theme === 'light' ? 'Светлая' : 'Тёмная'}`, 'info');
+}
+
+// ============ RENDERERS ============
+function renderView(view) {
+  Object.values(state.charts).forEach(c => c && c.destroy());
+  state.charts = {};
+
+  const renderers = {
+    dashboard: renderDashboard,
+    assets: renderAssets,
+    twin: renderTwin,
+    calendar: renderGantt,
+    deals: renderKanban,
+    service: renderServiceKanban,
+    reports: renderReports,
+    'ai-insights': renderAIInsights
+  };
+
+  if (renderers[view]) renderers[view]();
+  lucide.createIcons();
+}
+
+function renderDashboard() {
+  const kpiGrid = document.getElementById('kpi-grid');
+  const kpis = KPI_DATA[state.role];
+  kpiGrid.innerHTML = kpis.map(k => `
+    <div class="card p-5 card-hover">
+      <div class="flex justify-between items-start">
+        <span class="kpi-label">${k.label}</span>
+        ${k.trend ? `<span class="badge ${k.trendUp ? 'badge-green' : 'badge-red'}">${k.trendUp ? '↑' : '↓'} ${k.trend}</span>` : ''}
+      </div>
+      <div class="kpi-value mt-2 mono">${k.value}<span class="text-[14px] font-medium text-[var(--text-2)] ml-1">${k.unit}</span></div>
+      ${k.yoy ? `<div class="text-[11px] mt-1 ${k.yoy.startsWith('+') ? 'yoy-up' : 'yoy-down'}">YoY: ${k.yoy}</div>` : ''}
+      ${k.progress !== undefined ? `<div class="progress mt-3"><div class="progress-bar" style="width:${k.progress}%; background: var(--accent)"></div></div>` : ''}
+      ${k.alert ? `<div class="text-[11px] text-[var(--red)] font-medium mt-2 flex items-center gap-1"><i data-lucide="alert-circle" class="w-3 h-3"></i>Требует внимания</div>` : ''}
+    </div>
+  `).join('');
+
+  const heatmapBody = document.getElementById('heatmap-body');
+  heatmapBody.innerHTML = HEATMAP_DATA.map((row, dayIdx) => {
+    const cells = row.map((val, hourIdx) => {
+      const opacity = Math.max(0.1, val / 100);
+      return `<div class="heatmap-cell" style="background: rgba(0, 122, 255, ${opacity})" data-tooltip="${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][dayIdx]} ${hourIdx}:00 · ${val}%"></div>`;
+    }).join('');
+    return `<div class="heatmap">${cells}</div>`;
+  }).join('');
+
+  const textColor = state.theme === 'dark' ? '#FFFFFF' : '#1D1D1F';
+  const gridColor = state.theme === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)';
+
+  const ctxRev = document.getElementById('chart-revenue');
+  if (ctxRev) {
+    state.charts.revenue = new Chart(ctxRev, {
+      type: 'bar',
+      data: {
+        labels: ['01','05','10','15','20','25','30'],
+        datasets: [
+          { label: 'Выручка', data: [320,410,380,520,490,610,580], backgroundColor: 'rgba(0,122,255,0.15)', borderColor: '#007AFF', borderWidth: 2, borderRadius: 6, order: 2 },
+          { label: 'Маржа', type: 'line', data: [120,160,140,210,190,250,230], borderColor: '#30D158', backgroundColor: 'rgba(48,209,88,0.1)', fill: true, tension: 0.4, pointRadius: 3, borderWidth: 2, order: 1 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: true, position: 'top', align: 'end', labels: { color: textColor, boxWidth: 8, boxHeight: 8, usePointStyle: true } } },
+        scales: {
+          y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textColor } },
+          x: { grid: { display: false }, ticks: { color: textColor } }
+        }
+      }
+    });
+  }
+
+  const ctxUtil = document.getElementById('chart-util');
+  if (ctxUtil) {
+    state.charts.util = new Chart(ctxUtil, {
+      type: 'doughnut',
+      data: { labels: ['В аренде','Свободны','На ТО'], datasets: [{ data: [142,14,7], backgroundColor: ['#30D158','#AEAEB2','#FF9F0A'], borderWidth: 0 }] },
+      options: { responsive: true, maintainAspectRatio: false, cutout: '72%', plugins: { legend: { display: false } } }
+    });
+  }
+
+  document.getElementById('events-tbody').innerHTML = EVENTS.map(e => `
+    <tr>
+      <td class="mono text-[var(--text-2)]">${e.time}</td>
+      <td><div class="flex items-center gap-2"><i data-lucide="${e.icon}" class="w-3.5 h-3.5 text-[var(--${e.color === 'purple' ? 'purple' : e.color})]"></i>${e.type}</div></td>
+      <td class="mono text-[12px]">${e.obj}</td>
+      <td>${e.client}</td>
+      <td><span class="badge badge-${e.color}">${e.status}</span></td>
+    </tr>
+  `).join('');
+
+  document.getElementById('top-clients').innerHTML = CLIENTS.map(c => `
+    <div>
+      <div class="flex justify-between text-[12px] mb-1"><span>${c.name}</span><span class="font-semibold mono">${c.ltv} ₽</span></div>
+      <div class="progress"><div class="progress-bar" style="width:${c.pct}%; background: var(--accent)"></div></div>
+    </div>
+  `).join('');
+
+  lucide.createIcons();
+}
+
+function renderAssets() {
+  const grid = document.getElementById('assets-grid');
+  grid.innerHTML = ASSETS.map(a => {
+    const statusBadge = {
+      rented: `<span class="badge badge-green"><span class="dot dot-green mr-1"></span>В аренде</span>`,
+      free: `<span class="badge badge-gray">Свободен</span>`,
+      service: `<span class="badge badge-orange"><span class="dot dot-orange mr-1"></span>На ТО</span>`
+    }[a.status];
+
+    return `
+      <div class="card card-hover p-5 cursor-pointer" onclick="switchView('twin')">
+        <div class="flex items-start justify-between mb-3">
+          <div class="w-14 h-14 bg-[var(--surface-2)] rounded-lg flex items-center justify-center">
+            <i data-lucide="server" class="w-6 h-6 text-[var(--text-3)]"></i>
+          </div>
+          ${statusBadge}
+        </div>
+        <div class="font-semibold text-[14px]">${a.model}</div>
+        <div class="text-[11px] text-[var(--text-2)] mono mt-0.5">S/N ${a.sn}</div>
+        <div class="divider !my-3"></div>
+        <div class="grid grid-cols-2 gap-2 text-[12px]">
+          <div><div class="text-[var(--text-2)]">Мощность</div><div class="font-semibold mono">${a.power} кВт</div></div>
+          <div><div class="text-[var(--text-2)]">Наработка</div><div class="font-semibold mono">${a.hours} ч</div></div>
+        </div>
+        ${a.status === 'rented' ? `
+          <div class="divider !my-3"></div>
+          <div class="text-[11px] text-[var(--text-2)]">Арендатор</div>
+          <div class="text-[12px] font-medium mt-0.5">${a.client}</div>
+          <div class="text-[11px] text-[var(--text-2)] mt-1">до ${a.until} · <span class="text-[var(--green)] font-medium">${a.rate}</span></div>
+        ` : ''}
+        ${a.status === 'service' ? `
+          <div class="divider !my-3"></div>
+          <div class="text-[11px] text-[var(--text-2)]">До завершения ТО</div>
+          <div class="progress mt-1.5"><div class="progress-bar" style="width:${a.progress}%; background: var(--orange)"></div></div>
+          <div class="text-[11px] text-[var(--text-2)] mt-1">до ${a.toUntil}</div>
+        ` : ''}
+      </div>
+    `;
+  }).join('');
+  lucide.createIcons();
+}
+
+function renderTwin() {
+  const telemetry = [
+    { label: 'Нагрузка', value: (180 + Math.random() * 10).toFixed(0), unit: 'кВт', sub: '74% от номинала', status: 'normal' },
+    { label: 'Темп. двигателя', value: (80 + Math.random() * 5).toFixed(0), unit: '°C', sub: 'Норма (до 95°C)', status: 'normal' },
+    { label: 'Давление масла', value: (4.0 + Math.random() * 0.4).toFixed(1), unit: 'бар', sub: 'Стабильно', status: 'normal' },
+    { label: 'Вибрация', value: (8.2 + Math.random() * 0.4).toFixed(1), unit: 'мм/с', sub: 'АНОМАЛИЯ', status: 'alert' }
+  ];
+  document.getElementById('telemetry-grid').innerHTML = telemetry.map(t => `
+    <div class="p-3 rounded-lg ${t.status === 'alert' ? 'bg-[rgba(255,69,58,0.08)] border border-[rgba(255,69,58,0.2)]' : 'bg-[var(--surface-2)]'} text-center">
+      <div class="text-[11px] ${t.status === 'alert' ? 'text-[var(--red)] font-semibold' : 'text-[var(--text-2)]'}">${t.label}</div>
+      <div class="text-[22px] font-bold mono mt-1 ${t.status === 'alert' ? 'text-[var(--red)]' : 'text-[var(--accent)]'}">${t.value}<span class="text-[11px] font-normal text-[var(--text-2)] ml-0.5">${t.unit}</span></div>
+      <div class="text-[10px] ${t.status === 'alert' ? 'text-[var(--red)] font-medium' : 'text-[var(--text-2)]'} mt-1">${t.sub}</div>
+    </div>
+  `).join('');
+
+  const textColor = state.theme === 'dark' ? '#FFFFFF' : '#1D1D1F';
+  const gridColor = state.theme === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)';
+
+  const ctxLoad = document.getElementById('chart-load');
+  if (ctxLoad) {
+    state.charts.load = new Chart(ctxLoad, {
+      type: 'line',
+      data: { labels: ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'], datasets: [{ label: 'Нагрузка, кВт', data: [165,178,192,185,170,145,188], borderColor: '#007AFF', backgroundColor: 'rgba(0,122,255,0.1)', fill: true, tension: 0.4, pointRadius: 3, borderWidth: 2 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textColor } }, x: { grid: { display: false }, ticks: { color: textColor } } } }
+    });
+  }
+
+  const ctxFuel = document.getElementById('chart-fuel');
+  if (ctxFuel) {
+    state.charts.fuel = new Chart(ctxFuel, {
+      type: 'bar',
+      data: { labels: ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'], datasets: [{ label: 'Л/ч', data: [42,45,48,46,43,38,47], backgroundColor: ctx => ctx.raw > 46 ? '#FF9F0A' : '#30D158', borderRadius: 4 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textColor } }, x: { grid: { display: false }, ticks: { color: textColor } } } }
+    });
+  }
+
+  lucide.createIcons();
+}
+
+function renderGantt() {
+  const days = 31;
+  const header = document.getElementById('gantt-header');
+  header.innerHTML = '';
+  for (let i = 1; i <= days; i++) {
+    const d = document.createElement('div');
+    d.className = 'flex-1 text-center py-2 border-r border-[var(--border)]';
+    d.innerHTML = `<div class="text-[10px]">${['Вс','Пн','Вт','Ср','Чт','Пт','Сб'][new Date(2024,7,i).getDay()]}</div><div class="font-semibold">${i}</div>`;
+    header.appendChild(d);
+  }
+
+  const ganttData = [
+    { name: 'SDG-250S · 0893', sn: 'CHN-250-0893', bars: [{ start: 1, end: 30, type: 'rented', label: 'СтройТех' }] },
+    { name: 'QAS-250 · 0124', sn: 'SWE-250-0124', bars: [{ start: 1, end: 10, type: 'rented', label: 'ГазПром' },{ start: 15, end: 25, type: 'rented', label: 'РосАтом' }] },
+    { name: 'P330-1 · 0587', sn: 'GBR-330-0587', bars: [{ start: 5, end: 28, type: 'rented', label: 'Мостоотряд-99' }] },
+    { name: 'SDG-300S · 1247', sn: 'CHN-300-1247', bars: [{ start: 10, end: 14, type: 'service', label: 'ТО-200' }] },
+    { name: 'C500D5 · 0412', sn: 'GBR-500-0412', bars: [{ start: 1, end: 20, type: 'overdue', label: 'ЭнергоМир (просрочен)' }] },
+    { name: 'J110K · 0234', sn: 'FRA-110-0234', bars: [] }
+  ];
+
+  const body = document.getElementById('gantt-body');
+  body.innerHTML = ganttData.map(row => {
+    const colors = { rented: 'var(--accent)', service: 'var(--orange)', overdue: 'var(--red)', free: 'var(--text-3)' };
+    const bars = row.bars.map(b => {
+      const left = ((b.start - 1) / days) * 100;
+      const width = ((b.end - b.start + 1) / days) * 100;
+      return `<div class="gantt-bar" style="left:${left}%; width:${width}%; background:${colors[b.type]}" onclick="openModal('deal-details')" title="${b.label}">${b.label}</div>`;
+    }).join('');
+    return `
+      <div class="gantt-row">
+        <div class="gantt-label"><i data-lucide="server" class="w-3.5 h-3.5 text-[var(--text-3)]"></i><div><div class="font-medium text-[12px]">${row.name}</div><div class="text-[10px] text-[var(--text-2)] mono">${row.sn}</div></div></div>
+        <div class="gantt-timeline">${bars}</div>
+      </div>
+    `;
+  }).join('');
+  lucide.createIcons();
+}
+
+function renderKanban() {
+  const cols = [
+    { title: 'Новые', color: 'blue', deals: [{ client: 'ООО «ТехноСтрой»', sum: '840K', dgu: 'SDG-250S', days: 30 },{ client: 'ИП Сидоров', sum: '320K', dgu: 'J110K', days: 14 }] },
+    { title: 'В работе', color: 'orange', deals: [{ client: 'АО «Мостоотряд-99»', sum: '2.1M', dgu: 'P330-1', days: 45 },{ client: 'ООО «СтройИнвест»', sum: '1.4M', dgu: 'SDG-300S', days: 30 },{ client: 'ПАО «ЭнергоМир»', sum: '3.8M', dgu: 'C500D5', days: 60 }] },
+    { title: 'Согласование', color: 'purple', deals: [{ client: 'ООО «ГазПромСтрой»', sum: '4.2M', dgu: '2× SDG-500', days: 90 }] },
+    { title: 'Выиграно', color: 'green', deals: [{ client: 'ПАО «РосАтом»', sum: '1.1M', dgu: 'QAS-250', days: 30 },{ client: 'ООО «СтройТех»', sum: '742K', dgu: 'SDG-250S', days: 60 }] }
+  ];
+
+  document.getElementById('kanban-board').innerHTML = cols.map((col, colIdx) => `
+    <div class="kanban-col" data-col="${colIdx}">
+      <div class="flex items-center justify-between mb-3 px-1">
+        <div class="flex items-center gap-2"><span class="dot dot-${col.color}"></span><span class="font-semibold text-[13px]">${col.title}</span></div>
+        <span class="text-[11px] text-[var(--text-2)] mono">${col.deals.length}</span>
+      </div>
+      <div class="kanban-cards">
+        ${col.deals.map((d, i) => `
+          <div class="kanban-card" draggable="true" data-col="${colIdx}" data-idx="${i}" onclick="openModal('deal-details')">
+            <div class="font-semibold text-[13px]">${d.client}</div>
+            <div class="text-[11px] text-[var(--text-2)] mt-1">${d.dgu} · ${d.days} дн</div>
+            <div class="flex items-center justify-between mt-3">
+              <span class="font-bold mono text-[14px]">${d.sum} ₽</span>
+              <i data-lucide="more-horizontal" class="w-4 h-4 text-[var(--text-3)]"></i>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <button class="btn btn-ghost w-full justify-center mt-2 text-[12px]"><i data-lucide="plus" class="w-3 h-3"></i>Добавить</button>
+    </div>
+  `).join('');
+
+  initDragAndDrop();
+  lucide.createIcons();
+}
+
+function initDragAndDrop() {
+  const cards = document.querySelectorAll('.kanban-card');
+  const cols = document.querySelectorAll('.kanban-col');
+
+  cards.forEach(card => {
+    card.addEventListener('dragstart', e => {
+      card.classList.add('dragging');
+      e.dataTransfer.setData('text/plain', JSON.stringify({ fromCol: card.dataset.col }));
+    });
+    card.addEventListener('dragend', () => {
+      card.classList.remove('dragging');
+      cols.forEach(col => col.classList.remove('drag-over'));
+    });
+  });
+
+  cols.forEach(col => {
+    col.addEventListener('dragover', e => { e.preventDefault(); col.classList.add('drag-over'); });
+    col.addEventListener('dragleave', () => col.classList.remove('drag-over'));
+    col.addEventListener('drop', e => {
+      e.preventDefault();
+      col.classList.remove('drag-over');
+      const data = JSON.parse(e.dataTransfer.getData('text/plain'));
+      showToast(`Сделка перемещена из колонки ${parseInt(data.fromCol) + 1} в колонку ${parseInt(col.dataset.col) + 1}`, 'success');
+    });
+  });
+}
+
+function renderServiceKanban() {
+  const cols = [
+    { title: 'Плановые', color: 'blue', items: [{ dgu: 'SDG-300S · 1247', type: 'ТО-200', date: '14.08', eng: 'Петров И.' }] },
+    { title: 'Аварийные', color: 'red', items: [{ dgu: 'SDG-250S · 0893', type: 'Подшипник', date: 'СРОЧНО', eng: 'Иванов С.' },{ dgu: 'QAS-250 · 0124', type: 'Стартер', date: 'Сегодня', eng: 'Петров И.' }] },
+    { title: 'В работе', color: 'orange', items: [{ dgu: 'P330-1 · 0587', type: 'Замена масла', date: 'В процессе', eng: 'Сидоров А.' }] },
+    { title: 'Завершено', color: 'green', items: [{ dgu: 'C500D5 · 0412', type: 'Диагностика', date: 'Сегодня', eng: 'Иванов С.' }] }
+  ];
+
+  document.getElementById('service-kanban').innerHTML = cols.map(col => `
+    <div class="kanban-col">
+      <div class="flex items-center justify-between mb-3 px-1">
+        <div class="flex items-center gap-2"><span class="dot dot-${col.color}"></span><span class="font-semibold text-[13px]">${col.title}</span></div>
+        <span class="text-[11px] text-[var(--text-2)] mono">${col.items.length}</span>
+      </div>
+      ${col.items.map(i => `
+        <div class="kanban-card" onclick="openModal('to-details')">
+          <div class="font-semibold text-[13px]">${i.dgu}</div>
+          <div class="text-[12px] text-[var(--text-2)] mt-1">${i.type}</div>
+          <div class="divider !my-2"></div>
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="mono text-[var(--text-2)]">${i.date}</span>
+            <span class="text-[var(--text-2)]">👷 ${i.eng}</span>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+  lucide.createIcons();
+}
+
+function renderReports() {
+  const textColor = state.theme === 'dark' ? '#FFFFFF' : '#1D1D1F';
+  const gridColor = state.theme === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)';
+  const charts = [
+    { id: 'chart-report-1', type: 'line', labels: ['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг'], data: [8.2,9.1,10.4,11.2,10.8,12.1,12.8,13.4] },
+    { id: 'chart-report-2', type: 'bar', labels: ['0893','0124','0587','1247','0412','0234'], data: [92,87,95,45,78,82] },
+    { id: 'chart-report-3', type: 'bar', labels: ['ГазПром','Мостоотряд','ЭнергоМир','СтройИнвест','РосАтом'], data: [3.2,2.8,1.9,1.4,1.1] },
+    { id: 'chart-report-4', type: 'line', labels: ['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг'], data: [420,380,510,460,390,440,480,520] }
+  ];
+
+  charts.forEach(c => {
+    const ctx = document.getElementById(c.id);
+    if (ctx) {
+      state.charts[c.id] = new Chart(ctx, {
+        type: c.type,
+        data: { labels: c.labels, datasets: [{ data: c.data, borderColor: '#007AFF', backgroundColor: c.type === 'line' ? 'rgba(0,122,255,0.1)' : 'rgba(0,122,255,0.6)', fill: c.type === 'line', tension: 0.4, pointRadius: 3, borderWidth: 2, borderRadius: c.type === 'bar' ? 4 : 0 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textColor } }, x: { grid: { display: false }, ticks: { color: textColor } } } }
+      });
+    }
+  });
+}
+
+function renderAIInsights() {
+  document.getElementById('ai-insights-list').innerHTML = AI_INSIGHTS.map(i => `
+    <div class="card p-4 card-hover cursor-pointer border-l-4 border-l-[var(--${i.color})]" onclick="openModal('ai-detail')">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-lg bg-[rgba(${i.color === 'red' ? '255,69,58' : i.color === 'green' ? '48,209,88' : i.color === 'orange' ? '255,159,10' : i.color === 'blue' ? '0,122,255' : '191,90,242'},0.1)] flex items-center justify-center flex-shrink-0">
+          <i data-lucide="${i.icon}" class="w-5 h-5 text-[var(--${i.color})]"></i>
+        </div>
+        <div class="flex-1">
+          <div class="font-semibold text-[14px]">${i.title}</div>
+          <div class="text-[12px] text-[var(--text-2)] mt-1">${i.desc}</div>
+          <div class="text-[11px] text-[var(--green)] font-medium mt-2 flex items-center gap-1"><i data-lucide="trending-up" class="w-3 h-3"></i>${i.impact}</div>
+        </div>
+        <button class="btn btn-primary text-[12px]">${i.action}</button>
+      </div>
+    </div>
+  `).join('');
+  lucide.createIcons();
+}
+
+function changeChartPeriod(period, btn) {
+  btn.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderDashboard();
+}
+
+function calculateRental() {
+  showToast('AI выполнил расчёт с учётом 14 параметров', 'success');
+}
+
+function updateWhatIf(val) {
+  document.getElementById('discount-label').textContent = (val > 0 ? '+' : '') + val + '%';
+  const base = 2002920;
+  const newTotal = Math.round(base * (1 + val/100));
+  const margin = 29.5 + val * 0.8;
+  const prob = Math.max(20, Math.min(95, 68 - val * 2));
+  document.getElementById('whatif-total').textContent = newTotal.toLocaleString('ru-RU') + ' ₽';
+  document.getElementById('whatif-margin').textContent = margin.toFixed(1) + '%';
+  document.getElementById('whatif-prob').textContent = prob + '%';
+}
+
+// ============ COMMAND PALETTE ============
+function openCommandPalette() {
+  document.getElementById('cmd-palette').classList.add('active');
+  document.getElementById('cmd-input').focus();
+  renderCmdResults('');
+}
+function closeCommandPalette() {
+  document.getElementById('cmd-palette').classList.remove('active');
+  document.getElementById('cmd-input').value = '';
+}
+function renderCmdResults(query) {
+  const filtered = CMD_ITEMS.filter(item =>
+    item.label.toLowerCase().includes(query.toLowerCase()) ||
+    (item.sublabel && item.sublabel.toLowerCase().includes(query.toLowerCase()))
+  );
+  const results = document.getElementById('cmd-results');
+  results.innerHTML = filtered.length ? filtered.map(item => `
+    <div class="cmd-item" onclick="CMD_ITEMS[${CMD_ITEMS.indexOf(item)}].action(); closeCommandPalette();">
+      <div class="icon"><i data-lucide="${item.icon}" class="w-4 h-4"></i></div>
+      <div class="flex-1">
+        <div class="text-[13px] font-medium">${item.label}</div>
+        ${item.sublabel ? `<div class="text-[11px] text-[var(--text-2)]">${item.sublabel}</div>` : ''}
+      </div>
+      <span class="badge badge-gray">${item.type}</span>
+    </div>
+  `).join('') : '<div class="p-8 text-center text-[var(--text-2)]">Ничего не найдено</div>';
+  lucide.createIcons();
+}
+function filterCmdResults(query) { renderCmdResults(query); }
+
+// ============ AI CHAT ============
+function toggleAiChat() {
+  document.getElementById('ai-chat-panel').classList.toggle('active');
+}
+function sendAiMessage(text) {
+  const input = document.getElementById('chat-input');
+  const msg = text || input.value.trim();
+  if (!msg) return;
+
+  const messages = document.getElementById('chat-messages');
+  messages.innerHTML += `<div class="flex gap-2 justify-end"><div class="bg-[var(--accent)] text-white p-3 rounded-lg rounded-tr-none max-w-[85%] text-[13px]">${msg}</div></div>`;
+  input.value = '';
+
+  setTimeout(() => {
+    const responses = {
+      'Какие ДГУ требуют ТО?': 'На данный момент 3 ДГУ требуют внимания:<br>• CHN-250-0893 — прогноз отказа подшипника (92%, 68ч)<br>• CHN-300-1247 — плановое ТО-200 через 48 м/ч<br>• SWE-250-0124 — ремонт стартера (срочно)',
+      'Прогноз выручки': 'Прогноз выручки на конец месяца: <b>16.8M ₽</b> (+12% к плану). Основные драйверы: ГазПромСтрой (+1.2M), Мостоотряд-99 (+0.8M).',
+      'Риски оттока': 'Выявлено 2 клиента с высоким риском оттока:<br>• Мостоотряд-99 (34%, LTV 2.8M)<br>• СтройИнвест (22%, LTV 1.4M)<br>Рекомендую персональные звонки.'
+    };
+    const response = responses[msg] || 'Обрабатываю запрос... На основе анализа 14 400 точек телеметрии и 248 сделок могу предложить решение. Хотите детали?';
+    messages.innerHTML += `<div class="flex gap-2"><div class="w-7 h-7 rounded-lg bg-gradient-to-br from-[var(--purple)] to-[var(--accent)] flex items-center justify-center flex-shrink-0"><i data-lucide="sparkles" class="w-3 h-3 text-white"></i></div><div class="bg-[var(--surface-2)] p-3 rounded-lg rounded-tl-none max-w-[85%] text-[13px]">${response}</div></div>`;
+    messages.scrollTop = messages.scrollHeight;
+    lucide.createIcons();
+  }, 600);
+
+  messages.scrollTop = messages.scrollHeight;
+}
+
+// ============ MODALS ============
+function openModal(type) {
+  const modal = document.getElementById('modal-content');
+  const backdrop = document.getElementById('modal-backdrop');
+
+  const templates = {
+    'ai-summary': `
+      <div class="p-6 border-b border-[var(--border)] flex items-center justify-between">
+        <div class="flex items-center gap-2"><i data-lucide="sparkles" class="w-5 h-5 text-[var(--purple)]"></i><h3 class="font-semibold text-[16px]">AI-сводка дня</h3></div>
+        <button onclick="closeModal()" class="btn btn-icon btn-ghost"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-6 overflow-y-auto">
+        <div class="space-y-3">
+          <div class="p-3 bg-[rgba(255,69,58,0.08)] border border-[rgba(255,69,58,0.2)] rounded-lg"><div class="font-semibold text-[13px] text-[var(--red)]">⚠️ Критично</div><div class="text-[12px] mt-1">3 ДГУ требуют ТО в течение 72ч. Риск убытков ~1.4M ₽.</div></div>
+          <div class="p-3 bg-[rgba(48,209,88,0.08)] border border-[rgba(48,209,88,0.2)] rounded-lg"><div class="font-semibold text-[13px] text-[var(--green)]">✓ Возможности</div><div class="text-[12px] mt-1">Высокая утилизация позволяет поднять цены на 8%. Потенциал: +1.2M ₽/мес.</div></div>
+          <div class="p-3 bg-[rgba(255,159,10,0.08)] border border-[rgba(255,159,10,0.2)] rounded-lg"><div class="font-semibold text-[13px] text-[var(--orange)]">⚡ Оптимизация</div><div class="text-[12px] mt-1">Объединение доставок сэкономит 42 000 ₽.</div></div>
+        </div>
+        <button class="btn btn-primary w-full justify-center mt-4" onclick="openModal('email-schedule')"><i data-lucide="mail" class="w-4 h-4"></i>Настроить email-рассылку</button>
+      </div>
+    `,
+    'email-schedule': `
+      <div class="p-6 border-b border-[var(--border)] flex items-center justify-between">
+        <h3 class="font-semibold text-[16px]">Настройка AI-сводки на email</h3>
+        <button onclick="closeModal()" class="btn btn-icon btn-ghost"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-6 space-y-3">
+        <div><label class="text-[12px] text-[var(--text-2)]">Email получателя</label><input class="input mt-1" value="ceo@sinorus.com"></div>
+        <div><label class="text-[12px] text-[var(--text-2)]">Частота</label>
+          <select class="input select mt-1"><option>Ежедневно в 7:00</option><option>Еженедельно (Пн)</option><option>Ежемесячно</option></select>
+        </div>
+        <button class="btn btn-primary w-full justify-center" onclick="closeModal(); showToast('Email-рассылка настроена', 'success')"><i data-lucide="check" class="w-4 h-4"></i>Сохранить</button>
+      </div>
+    `,
+    'ai-alert': `
+      <div class="p-6 border-b border-[var(--border)]"><div class="flex items-center gap-2"><i data-lucide="brain" class="w-5 h-5 text-[var(--purple)]"></i><h3 class="font-semibold text-[16px]">AI-предупреждение</h3></div></div>
+      <div class="p-6 space-y-4">
+        <div><div class="font-semibold text-[14px]">CHN-250-0893 · SDEC SDG-250S</div><div class="text-[12px] text-[var(--text-2)]">Арендатор: ООО «СтройТех»</div></div>
+        <div class="p-4 bg-[var(--surface-2)] rounded-lg">
+          <div class="text-[12px] font-semibold mb-2">Прогноз (LSTM + Isolation Forest):</div>
+          <div class="text-[12px] text-[var(--text-2)] space-y-1">
+            <div>• RUL: <b class="mono text-[var(--red)]">68 часов</b></div>
+            <div>• Вероятность отказа: <b class="mono">92%</b></div>
+            <div>• Точность модели: <b class="mono">89%</b></div>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-primary flex-1 justify-center" onclick="closeModal(); showToast('Заявка на ТО создана', 'success')"><i data-lucide="wrench" class="w-4 h-4"></i>Создать ТО</button>
+          <button class="btn btn-secondary flex-1 justify-center" onclick="closeModal()">Отложить</button>
+        </div>
+      </div>
+    `,
+    'deal-details': `
+      <div class="p-6 border-b border-[var(--border)] flex items-center justify-between">
+        <h3 class="font-semibold text-[16px]">Сделка #2847</h3>
+        <button onclick="closeModal()" class="btn btn-icon btn-ghost"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4">
+        <div class="grid grid-cols-2 gap-3 text-[13px]">
+          <div><div class="text-[var(--text-2)] text-[11px]">Клиент</div><div class="font-medium">ООО «ГазПромСтрой»</div></div>
+          <div><div class="text-[var(--text-2)] text-[11px]">Стадия</div><div><span class="badge badge-orange">В работе</span></div></div>
+          <div><div class="text-[var(--text-2)] text-[11px]">Сумма</div><div class="font-bold mono">840 000 ₽</div></div>
+          <div><div class="text-[var(--text-2)] text-[11px]">ДГУ</div><div class="mono">SDG-250S · CHN-250-0893</div></div>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-primary flex-1 justify-center" onclick="closeModal(); showToast('КП отправлено', 'success')"><i data-lucide="send" class="w-4 h-4"></i>Отправить КП</button>
+          <button class="btn btn-secondary flex-1 justify-center"><i data-lucide="calculator" class="w-4 h-4"></i>Пересчитать</button>
+        </div>
+      </div>
+    `,
+    'new-deal': `
+      <div class="p-6 border-b border-[var(--border)] flex items-center justify-between">
+        <h3 class="font-semibold text-[16px]">Новая сделка</h3>
+        <button onclick="closeModal()" class="btn btn-icon btn-ghost"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-6 space-y-3">
+        <div><label class="text-[12px] text-[var(--text-2)]">Клиент</label><input class="input mt-1" placeholder="Начните вводить..."></div>
+        <div><label class="text-[12px] text-[var(--text-2)]">ДГУ</label><select class="input select mt-1"><option>SDG-250S · CHN-250-0893</option><option>QAS-250 · SWE-250-0124</option></select></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="text-[12px] text-[var(--text-2)]">Дата начала</label><input type="date" class="input mt-1"></div>
+          <div><label class="text-[12px] text-[var(--text-2)]">Дата окончания</label><input type="date" class="input mt-1"></div>
+        </div>
+        <button class="btn btn-primary w-full justify-center" onclick="closeModal(); showToast('Сделка создана', 'success')"><i data-lucide="check" class="w-4 h-4"></i>Создать</button>
+      </div>
+    `,
+    'create-to': `
+      <div class="p-6 border-b border-[var(--border)] flex items-center justify-between">
+        <h3 class="font-semibold text-[16px]">Заявка на ТО</h3>
+        <button onclick="closeModal()" class="btn btn-icon btn-ghost"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-6 space-y-3">
+        <div class="p-3 bg-[var(--surface-2)] rounded-lg text-[12px]"><b>ДГУ:</b> SDG-250S · CHN-250-0893<br><b>Причина:</b> AI-прогноз отказа подшипника (RUL 68ч)</div>
+        <div><label class="text-[12px] text-[var(--text-2)]">Тип работ</label><select class="input select mt-1"><option>Замена подшипника генератора</option><option>Диагностика</option></select></div>
+        <div><label class="text-[12px] text-[var(--text-2)]">Инженер</label><select class="input select mt-1"><option>Петров И. (свободен)</option><option>Иванов С. (свободен)</option></select></div>
+        <div class="p-3 bg-[rgba(191,90,242,0.08)] border border-[rgba(191,90,242,0.2)] rounded-lg text-[12px]"><b class="text-[var(--purple)]">AI-рекомендация:</b> объединить с плановым ТО-200. Экономия: ~12 000 ₽.</div>
+        <button class="btn btn-primary w-full justify-center" onclick="closeModal(); showToast('Заявка создана', 'success')"><i data-lucide="check" class="w-4 h-4"></i>Создать заявку</button>
+      </div>
+    `,
+    'to-details': `
+      <div class="p-6 border-b border-[var(--border)] flex items-center justify-between">
+        <h3 class="font-semibold text-[16px]">Заявка на ТО</h3>
+        <button onclick="closeModal()" class="btn btn-icon btn-ghost"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div class="grid grid-cols-2 gap-3 text-[13px]">
+          <div><div class="text-[var(--text-2)] text-[11px]">ДГУ</div><div class="mono font-medium">SDG-250S · 0893</div></div>
+          <div><div class="text-[var(--text-2)] text-[11px]">Статус</div><div><span class="badge badge-orange">В работе</span></div></div>
+          <div><div class="text-[var(--text-2)] text-[11px]">Инженер</div><div>Петров И.</div></div>
+          <div><div class="text-[var(--text-2)] text-[11px]">Прогресс</div><div class="mono">65%</div></div>
+        </div>
+        <button class="btn btn-primary w-full justify-center" onclick="closeModal(); showToast('Работы завершены', 'success')"><i data-lucide="check" class="w-4 h-4"></i>Завершить работы</button>
+      </div>
+    `,
+    'notifications': `
+      <div class="p-6 border-b border-[var(--border)] flex items-center justify-between">
+        <h3 class="font-semibold text-[16px]">Уведомления</h3>
+        <button onclick="closeModal()" class="btn btn-icon btn-ghost"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-2 overflow-y-auto max-h-[500px]">
+        ${[
+          { icon: 'brain', color: 'purple', title: 'AI: прогноз отказа CHN-250-0893', time: '5 мин назад', unread: true },
+          { icon: 'truck', color: 'green', title: 'Доставка C500D5 завершена', time: '1 ч назад', unread: true },
+          { icon: 'briefcase', color: 'blue', title: 'Новая сделка от ГазПромСтрой', time: '2 ч назад', unread: false },
+          { icon: 'wrench', color: 'orange', title: 'ТО-200 на SDG-300S завершено', time: '3 ч назад', unread: false }
+        ].map(n => `
+          <div class="p-3 rounded-lg hover:bg-[var(--surface-2)] cursor-pointer ${n.unread ? 'bg-[rgba(0,122,255,0.05)]' : ''}">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-lg bg-[rgba(${n.color === 'purple' ? '191,90,242' : n.color === 'green' ? '48,209,88' : n.color === 'blue' ? '0,122,255' : '255,159,10'},0.1)] flex items-center justify-center flex-shrink-0"><i data-lucide="${n.icon}" class="w-4 h-4 text-[var(--${n.color})]"></i></div>
+              <div class="flex-1"><div class="text-[13px] ${n.unread ? 'font-semibold' : ''}">${n.title}</div><div class="text-[11px] text-[var(--text-2)] mt-0.5">${n.time}</div></div>
+              ${n.unread ? '<span class="dot dot-blue"></span>' : ''}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `,
+    'profile': `
+      <div class="p-6 border-b border-[var(--border)] flex items-center justify-between">
+        <h3 class="font-semibold text-[16px]">Профиль</h3>
+        <button onclick="closeModal()" class="btn btn-icon btn-ghost"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-6">
+        <div class="flex items-center gap-4 mb-4">
+          <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Alex&backgroundColor=b6e3f4" class="w-16 h-16 rounded-full">
+          <div><div class="font-semibold text-[16px]">${ROLES[state.role].name}</div><div class="text-[13px] text-[var(--text-2)]">${ROLES[state.role].role}</div></div>
+        </div>
+      </div>
+    `,
+    'settings': `
+      <div class="p-6 border-b border-[var(--border)] flex items-center justify-between">
+        <h3 class="font-semibold text-[16px]">Настройки</h3>
+        <button onclick="closeModal()" class="btn btn-icon btn-ghost"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-6 space-y-3">
+        <label class="flex items-center justify-between p-3 bg-[var(--surface-2)] rounded-lg cursor-pointer"><span class="text-[13px]">Email-уведомления</span><input type="checkbox" checked></label>
+        <label class="flex items-center justify-between p-3 bg-[var(--surface-2)] rounded-lg cursor-pointer"><span class="text-[13px]">AI-сводка ежедневно в 7:00</span><input type="checkbox" checked></label>
+        <label class="flex items-center justify-between p-3 bg-[var(--surface-2)] rounded-lg cursor-pointer"><span class="text-[13px]">Синхронизация с Битрикс24</span><input type="checkbox" checked></label>
+        <label class="flex items-center justify-between p-3 bg-[var(--surface-2)] rounded-lg cursor-pointer"><span class="text-[13px]">Тёмная тема</span><input type="checkbox" ${state.theme === 'dark' ? 'checked' : ''} onchange="toggleTheme()"></label>
+      </div>
+    `,
+    'shortcuts': `
+      <div class="p-6 border-b border-[var(--border)] flex items-center justify-between">
+        <h3 class="font-semibold text-[16px]">Горячие клавиши</h3>
+        <button onclick="closeModal()" class="btn btn-icon btn-ghost"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-6 space-y-2">
+        <div class="flex justify-between p-2"><span class="text-[13px]">Command Palette</span><kbd>⌘ K</kbd></div>
+        <div class="flex justify-between p-2"><span class="text-[13px]">Закрыть модалку</span><kbd>ESC</kbd></div>
+        <div class="flex justify-between p-2"><span class="text-[13px]">Переключить тему</span><kbd>⌘ D</kbd></div>
+        <div class="flex justify-between p-2"><span class="text-[13px]">Дашборд</span><kbd>⌘ 1</kbd></div>
+        <div class="flex justify-between p-2"><span class="text-[13px]">Активы</span><kbd>⌘ 2</kbd></div>
+        <div class="flex justify-between p-2"><span class="text-[13px]">Сделки</span><kbd>⌘ 3</kbd></div>
+      </div>
+    `,
+    'ai-detail': `
+      <div class="p-6 border-b border-[var(--border)] flex items-center justify-between">
+        <h3 class="font-semibold text-[16px]">Детали AI-инсайта</h3>
+        <button onclick="closeModal()" class="btn btn-icon btn-ghost"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div class="p-4 bg-[var(--surface-2)] rounded-lg">
+          <div class="text-[12px] font-semibold mb-2">Методология:</div>
+          <div class="text-[12px] text-[var(--text-2)]">Ансамбль моделей: Isolation Forest + XGBoost. Обучено на 2.4M исторических записей за 3 года.</div>
+        </div>
+        <div class="p-4 bg-[var(--surface-2)] rounded-lg">
+          <div class="text-[12px] font-semibold mb-2">Доверие модели:</div>
+          <div class="progress mt-2"><div class="progress-bar" style="width: 89%; background: var(--green)"></div></div>
+          <div class="text-[11px] text-[var(--text-2)] mt-1">89% · Высокая точность</div>
+        </div>
+        <button class="btn btn-primary w-full justify-center" onclick="closeModal(); showToast('Рекомендация применена', 'success')">Применить рекомендацию</button>
+      </div>
+    `,
+    'mobile-preview': `
+      <div class="p-6 border-b border-[var(--border)] flex items-center justify-between">
+        <h3 class="font-semibold text-[16px]">Мобильное приложение</h3>
+        <button onclick="closeModal()" class="btn btn-icon btn-ghost"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-6 text-center">
+        <div class="text-[14px] font-semibold mb-2">Откройте mobile-v4.html</div>
+        <div class="text-[12px] text-[var(--text-2)] mb-4">Мобильное приложение для сервисного инженера с offline-режимом, QR-сканером и AI-рекомендациями</div>
+        <div class="w-48 h-96 mx-auto bg-[var(--surface-2)] rounded-[40px] p-2 border-4 border-[var(--text)]">
+          <div class="w-full h-full bg-gradient-to-br from-[var(--accent)] to-[var(--purple)] rounded-[32px] flex items-center justify-center text-white">
+            <div class="text-center">
+              <i data-lucide="smartphone" class="w-12 h-12 mx-auto mb-3"></i>
+              <div class="font-semibold">SinoRus Mobile</div>
+              <div class="text-[11px] opacity-80">Field Engineer App</div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 text-[11px] text-[var(--text-2)]">Фичи: Offline-first · QR-сканер · Фотоотчёты · Push · Biometric Auth · Gamification</div>
+      </div>
+    `
+  };
+
+  modal.innerHTML = templates[type] || '<div class="p-6">Содержимое</div>';
+  backdrop.classList.add('active');
+  lucide.createIcons();
+}
+
+function closeModal() {
+  document.getElementById('modal-backdrop').classList.remove('active');
+}
+
+function showToast(msg, type = 'info') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  const icons = { success: 'check-circle', error: 'x-circle', info: 'info' };
+  const colors = { success: '#30D158', error: '#FF453A', info: '#007AFF' };
+  toast.innerHTML = `<i data-lucide="${icons[type]}" class="w-4 h-4" style="color:${colors[type]}"></i><span>${msg}</span>`;
+  container.appendChild(toast);
+  lucide.createIcons();
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateY(20px)';
+    toast.style.transition = 'all 0.3s';
+    setTimeout(() => toast.remove(), 300);
+  }, 3500);
+}
+
+// ============ KEYBOARD SHORTCUTS ============
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); openCommandPalette(); }
+  if ((e.metaKey || e.ctrlKey) && e.key === 'd') { e.preventDefault(); toggleTheme(); }
+  if ((e.metaKey || e.ctrlKey) && e.key === '1') { e.preventDefault(); switchView('dashboard'); }
+  if ((e.metaKey || e.ctrlKey) && e.key === '2') { e.preventDefault(); switchView('assets'); }
+  if ((e.metaKey || e.ctrlKey) && e.key === '3') { e.preventDefault(); switchView('deals'); }
+  if (e.key === 'Escape') {
+    closeModal();
+    closeCommandPalette();
+    document.getElementById('ai-chat-panel').classList.remove('active');
+  }
+});
+
+// ============ LIVE TELEMETRY ============
+setInterval(() => {
+  if (state.view === 'twin') {
+    const el = document.getElementById('telemetry-time');
+    if (el) el.textContent = Math.floor(Math.random() * 5) + 1 + ' сек';
+    const grid = document.getElementById('telemetry-grid');
+    if (grid) {
+      const telemetry = [
+        { label: 'Нагрузка', value: (180 + Math.random() * 10).toFixed(0), unit: 'кВт', sub: '74% от номинала', status: 'normal' },
+        { label: 'Темп. двигателя', value: (80 + Math.random() * 5).toFixed(0), unit: '°C', sub: 'Норма (до 95°C)', status: 'normal' },
+        { label: 'Давление масла', value: (4.0 + Math.random() * 0.4).toFixed(1), unit: 'бар', sub: 'Стабильно', status: 'normal' },
+        { label: 'Вибрация', value: (8.2 + Math.random() * 0.4).toFixed(1), unit: 'мм/с', sub: 'АНОМАЛИЯ', status: 'alert' }
+      ];
+      grid.innerHTML = telemetry.map(t => `
+        <div class="p-3 rounded-lg ${t.status === 'alert' ? 'bg-[rgba(255,69,58,0.08)] border border-[rgba(255,69,58,0.2)]' : 'bg-[var(--surface-2)]'} text-center">
+          <div class="text-[11px] ${t.status === 'alert' ? 'text-[var(--red)] font-semibold' : 'text-[var(--text-2)]'}">${t.label}</div>
+          <div class="text-[22px] font-bold mono mt-1 ${t.status === 'alert' ? 'text-[var(--red)]' : 'text-[var(--accent)]'}">${t.value}<span class="text-[11px] font-normal text-[var(--text-2)] ml-0.5">${t.unit}</span></div>
+          <div class="text-[10px] ${t.status === 'alert' ? 'text-[var(--red)] font-medium' : 'text-[var(--text-2)]'} mt-1">${t.sub}</div>
+        </div>
+      `).join('');
+    }
+  }
+  if (state.view === 'dashboard') {
+    const el = document.getElementById('last-update');
+    if (el) el.textContent = (Math.floor(Math.random() * 30) + 5) + ' сек назад';
+  }
+}, 3000);
+
+// ============ INIT ============
+applyRole();
+renderDashboard();
+lucide.createIcons();
+setTimeout(() => showToast('✨ SinoRus Neural OS v4.2 · GOD TIER · Все функции восстановлены', 'success'), 500);
+setTimeout(() => showToast('💡 Нажмите ⌘K для Command Palette', 'info'), 2000);
+</script>
+<script src="analytics.js"></script>
+</body>
+</html>

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SinoRus · Analytics Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Inter', sans-serif; background: #F5F5F7; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .card { background: white; border-radius: 14px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); border: 1px solid #E5E5EA; }
+  .stat-value { font-size: 32px; font-weight: 800; letter-spacing: -0.02em; }
+  .stat-label { font-size: 12px; color: #6E6E73; font-weight: 500; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; padding: 10px; font-size: 11px; color: #6E6E73; text-transform: uppercase; font-weight: 600; border-bottom: 1px solid #E5E5EA; }
+  td { padding: 12px 10px; border-bottom: 1px solid #F2F2F7; font-size: 13px; }
+  tr:hover td { background: #FAFAFA; }
+  .badge { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; display: inline-block; }
+  .badge-blue { background: rgba(0,122,255,0.12); color: #0051D5; }
+  .badge-green { background: rgba(48,209,88,0.12); color: #1B8C3D; }
+  .badge-purple { background: rgba(191,90,242,0.12); color: #7D3BA8; }
+  .badge-orange { background: rgba(255,159,10,0.12); color: #B56E00; }
+  .badge-red { background: rgba(255,69,58,0.12); color: #C41E1E; }
+  .tab { padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.15s; background: transparent; color: #6E6E73; border: none; }
+  .tab.active { background: white; color: #1D1D1F; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .progress-bar { height: 6px; background: #F2F2F7; border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #007AFF, #BF5AF2); border-radius: 3px; transition: width 0.6s; }
+</style>
+</head>
+<body class="p-6">
+  <div class="max-w-7xl mx-auto">
+    
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h1 class="text-3xl font-bold">📊 Analytics Dashboard</h1>
+        <p class="text-gray-500 mt-1 text-sm">Поведенческая аналитика демо-доступа SinoRus Neural OS</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="clearAnalytics()" class="px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm hover:bg-gray-50 font-medium">🗑️ Очистить</button>
+        <button onclick="exportAnalytics()" class="px-4 py-2 bg-blue-500 text-white rounded-lg text-sm hover:bg-blue-600 font-medium">📥 Экспорт JSON</button>
+        <a href="index.html" class="px-4 py-2 bg-gray-100 rounded-lg text-sm hover:bg-gray-200 font-medium">← На главную</a>
+      </div>
+    </div>
+    
+    <!-- СТАТИСТИКА -->
+    <div class="grid grid-cols-4 gap-4 mb-6">
+      <div class="card">
+        <div class="stat-label">Всего визитов</div>
+        <div class="stat-value text-blue-500" id="total-visits">0</div>
+        <div class="text-xs text-gray-400 mt-1">Уникальных сессий</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Уникальных пользователей</div>
+        <div class="stat-value text-purple-500" id="unique-users">0</div>
+        <div class="text-xs text-gray-400 mt-1">По логинам</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Среднее время</div>
+        <div class="stat-value text-green-500" id="avg-time">0м</div>
+        <div class="text-xs text-gray-400 mt-1">На сессию</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Всего событий</div>
+        <div class="stat-value text-orange-500" id="total-events">0</div>
+        <div class="text-xs text-gray-400 mt-1">Клики, переходы</div>
+      </div>
+    </div>
+    
+    <!-- ГРАФИКИ -->
+    <div class="grid grid-cols-2 gap-4 mb-6">
+      <div class="card">
+        <h3 class="font-semibold mb-4">🔥 Популярные экраны</h3>
+        <div id="top-views"></div>
+      </div>
+      <div class="card">
+        <h3 class="font-semibold mb-4">⏰ Активность по часам</h3>
+        <div style="height: 250px;"><canvas id="activity-chart"></canvas></div>
+      </div>
+    </div>
+    
+    <!-- ТИПЫ СОБЫТИЙ -->
+    <div class="grid grid-cols-2 gap-4 mb-6">
+      <div class="card">
+        <h3 class="font-semibold mb-4">🎯 Распределение событий</h3>
+        <div style="height: 250px;"><canvas id="events-pie"></canvas></div>
+      </div>
+      <div class="card">
+        <h3 class="font-semibold mb-4">📱 Устройства</h3>
+        <div id="devices-stats"></div>
+      </div>
+    </div>
+    
+    <!-- СЕССИИ -->
+    <div class="card mb-6">
+      <h3 class="font-semibold mb-4">👥 Последние сессии</h3>
+      <div class="overflow-x-auto">
+        <table>
+          <thead>
+            <tr><th>Время входа</th><th>Пользователь</th><th>Роль</th><th>Сессия</th><th>Длительность</th><th>Событий</th><th>Последний экран</th><th>Устройство</th></tr>
+          </thead>
+          <tbody id="sessions-body"></tbody>
+        </table>
+      </div>
+    </div>
+    
+    <!-- СОБЫТИЯ -->
+    <div class="card">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-semibold">📋 Все события (последние 100)</h3>
+        <div class="flex gap-2">
+          <button class="tab active" onclick="filterEvents('all', this)">Все</button>
+          <button class="tab" onclick="filterEvents('view_changed', this)">Экраны</button>
+          <button class="tab" onclick="filterEvents('button_click', this)">Кнопки</button>
+          <button class="tab" onclick="filterEvents('ai_chat', this)">AI Chat</button>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table>
+          <thead>
+            <tr><th>Время</th><th>Событие</th><th>Данные</th><th>Пользователь</th><th>Экран</th></tr>
+          </thead>
+          <tbody id="events-body"></tbody>
+        </table>
+      </div>
+    </div>
+    
+  </div>
+
+  <script>
+    let currentFilter = 'all';
+    let activityChart = null;
+    let eventsPie = null;
+    
+    function getEvents() {
+      return JSON.parse(localStorage.getItem('analytics_events') || '[]');
+    }
+    
+    function renderDashboard() {
+      const events = getEvents();
+      
+      // Базовая статистика
+      const sessions = [...new Set(events.map(e => e.session_id))];
+      const users = [...new Set(events.map(e => e.user))];
+      const sessionTimes = {};
+      
+      events.forEach(e => {
+        if (e.event === 'session_end' && e.data?.total_time) {
+          sessionTimes[e.session_id] = e.data.total_time;
+        }
+      });
+      
+      document.getElementById('total-visits').textContent = sessions.length;
+      document.getElementById('unique-users').textContent = users.length;
+      document.getElementById('total-events').textContent = events.length;
+      
+      const times = Object.values(sessionTimes);
+      const avgTime = times.length > 0 ? Math.round(times.reduce((a,b) => a+b, 0) / times.length / 60) : 0;
+      document.getElementById('avg-time').textContent = avgTime + 'м';
+      
+      // Топ экранов
+      const viewCounts = {};
+      events.filter(e => e.event === 'view_changed' && e.data?.to).forEach(e => {
+        const view = e.data.to;
+        viewCounts[view] = (viewCounts[view] || 0) + 1;
+      });
+      
+      const sortedViews = Object.entries(viewCounts).sort((a,b) => b[1] - a[1]).slice(0, 10);
+      const maxViewCount = sortedViews[0]?.[1] || 1;
+      
+      document.getElementById('top-views').innerHTML = sortedViews.length > 0 
+        ? sortedViews.map(([view, count]) => `
+          <div class="mb-3">
+            <div class="flex justify-between text-sm mb-1">
+              <span class="font-medium">${view}</span>
+              <span class="text-gray-500 mono">${count}</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: ${(count/maxViewCount)*100}%"></div>
+            </div>
+          </div>
+        `).join('')
+        : '<p class="text-gray-400 text-sm">Нет данных</p>';
+      
+      // Сессии
+      const sessionData = {};
+      events.forEach(e => {
+        if (!sessionData[e.session_id]) {
+          sessionData[e.session_id] = {
+            user: e.user,
+            role: e.role || 'demo',
+            start: e.timestamp,
+            events: 0,
+            lastView: '-',
+            device: 'Desktop'
+          };
+        }
+        sessionData[e.session_id].events++;
+        if (e.event === 'view_changed' && e.data?.to) sessionData[e.session_id].lastView = e.data.to;
+        if (e.event === 'session_end' && e.data?.total_time) sessionData[e.session_id].duration = e.data.total_time;
+        if (e.data?.is_mobile !== undefined) sessionData[e.session_id].device = e.data.is_mobile ? 'Mobile' : 'Desktop';
+      });
+      
+      const sessionsList = Object.entries(sessionData)
+        .sort((a,b) => new Date(b[1].start) - new Date(a[1].start))
+        .slice(0, 15);
+      
+      document.getElementById('sessions-body').innerHTML = sessionsList.map(([id, data]) => `
+        <tr>
+          <td class="mono text-xs">${new Date(data.start).toLocaleString('ru-RU')}</td>
+          <td><span class="badge badge-blue">${data.user}</span></td>
+          <td><span class="badge badge-purple">${data.role}</span></td>
+          <td class="mono text-xs">${id.substr(0, 12)}...</td>
+          <td class="mono">${data.duration ? Math.round(data.duration/60) + 'м ' + (data.duration%60) + 'с' : '<span class="text-green-500">активна</span>'}</td>
+          <td class="mono">${data.events}</td>
+          <td>${data.lastView}</td>
+          <td class="text-xs">${data.device}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="8" class="text-center text-gray-400">Нет данных</td></tr>';
+      
+      // События
+      renderEvents(events);
+      
+      // Графики
+      renderCharts(events);
+      
+      // Устройства
+      const mobileCount = events.filter(e => e.data?.is_mobile === true).length;
+      const desktopCount = events.filter(e => e.data?.is_mobile === false).length;
+      const total = mobileCount + desktopCount || 1;
+      document.getElementById('devices-stats').innerHTML = `
+        <div class="mb-3">
+          <div class="flex justify-between text-sm mb-1"><span>🖥️ Desktop</span><span class="mono">${desktopCount} (${Math.round(desktopCount/total*100)}%)</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width: ${(desktopCount/total)*100}%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-sm mb-1"><span>📱 Mobile</span><span class="mono">${mobileCount} (${Math.round(mobileCount/total*100)}%)</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width: ${(mobileCount/total)*100}%"></div></div>
+        </div>
+      `;
+    }
+    
+    function renderEvents(events) {
+      let filtered = events.slice(-100).reverse();
+      if (currentFilter !== 'all') {
+        filtered = filtered.filter(e => e.event.includes(currentFilter) || e.event === currentFilter);
+      }
+      
+      const badgeColors = {
+        'login_success': 'green', 'view_changed': 'blue', 'button_click': 'purple',
+        'modal_opened': 'orange', 'ai_chat_message': 'purple', 'calculator_used': 'blue',
+        'session_start': 'green', 'session_end': 'red', 'nav_click': 'blue'
+      };
+      
+      document.getElementById('events-body').innerHTML = filtered.map(e => `
+        <tr>
+          <td class="mono text-xs">${new Date(e.timestamp).toLocaleTimeString('ru-RU')}</td>
+          <td><span class="badge badge-${badgeColors[e.event] || 'blue'}">${e.event}</span></td>
+          <td class="text-xs text-gray-500 mono">${JSON.stringify(e.data || {}).substr(0, 100)}</td>
+          <td><span class="badge badge-blue">${e.user}</span></td>
+          <td class="text-xs">${e.url || '-'}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="5" class="text-center text-gray-400">Нет событий</td></tr>';
+    }
+    
+    function renderCharts(events) {
+      // Активность по часам
+      const hourlyActivity = new Array(24).fill(0);
+      events.forEach(e => {
+        const hour = new Date(e.timestamp).getHours();
+        hourlyActivity[hour]++;
+      });
+      
+      if (activityChart) activityChart.destroy();
+      const ctx1 = document.getElementById('activity-chart');
+      if (ctx1) {
+        activityChart = new Chart(ctx1, {
+          type: 'bar',
+          data: {
+            labels: Array.from({length: 24}, (_, i) => i + ':00'),
+            datasets: [{
+              label: 'Событий',
+              data: hourlyActivity,
+              backgroundColor: 'rgba(0,122,255,0.6)',
+              borderRadius: 4
+            }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.04)' } },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+      }
+      
+      // Распределение событий
+      const eventTypes = {};
+      events.forEach(e => {
+        const type = e.event.split('_').slice(0, 2).join('_');
+        eventTypes[type] = (eventTypes[type] || 0) + 1;
+      });
+      
+      const sortedTypes = Object.entries(eventTypes).sort((a,b) => b[1] - a[1]).slice(0, 8);
+      
+      if (eventsPie) eventsPie.destroy();
+      const ctx2 = document.getElementById('events-pie');
+      if (ctx2) {
+        eventsPie = new Chart(ctx2, {
+          type: 'doughnut',
+          data: {
+            labels: sortedTypes.map(t => t[0]),
+            datasets: [{
+              data: sortedTypes.map(t => t[1]),
+              backgroundColor: ['#007AFF', '#30D158', '#FF9F0A', '#FF453A', '#BF5AF2', '#FFD60A', '#64D2FF', '#5E5CE6']
+            }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: 'right', labels: { font: { size: 11 } } } }
+          }
+        });
+      }
+    }
+    
+    function filterEvents(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      renderDashboard();
+    }
+    
+    function clearAnalytics() {
+      if (confirm('Очистить все данные аналитики?\nЭто действие нельзя отменить.')) {
+        localStorage.removeItem('analytics_events');
+        renderDashboard();
+      }
+    }
+    
+    function exportAnalytics() {
+      const events = getEvents();
+      const data = {
+        exported_at: new Date().toISOString(),
+        total_events: events.length,
+        events
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sinorus_analytics_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+    
+    // Инициализация
+    renderDashboard();
+    setInterval(renderDashboard, 5000);
+  </script>
+</body>
+</html>
