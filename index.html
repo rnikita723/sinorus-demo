@@ -137,16 +137,162 @@
     
     <button onclick="login()">Войти в систему</button>
     
-    <div class="demo-links">
-      <div class="demo-link" onclick="quickAccess('app')">
-        <strong>🖥️ Админка</strong>
-        Desktop версия
+    <!-- ====== НОВЫЙ БЛОК: КАРТОЧКИ ПРОДУКТОВ ====== -->
+<div style="margin-top: 24px;">
+  <div style="font-size: 13px; font-weight: 700; color: #1D1D1F; margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
+    <span>🎯</span> Выберите продукт для демо
+    <span style="font-size: 11px; color: #007AFF; font-weight: 500; margin-left: auto;">Рекомендуем начать с админки →</span>
+  </div>
+  
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+    
+    <!-- КАРТОЧКА: АДМИНКА -->
+    <div onclick="quickAccess('app')" style="
+      background: linear-gradient(135deg, #F5F7FA 0%, #E8EEF7 100%);
+      border: 2px solid rgba(0,122,255,0.2);
+      border-radius: 16px;
+      padding: 20px 16px;
+      cursor: pointer;
+      transition: all 0.25s;
+      position: relative;
+      overflow: hidden;
+    " onmouseenter="this.style.transform='translateY(-4px)'; this.style.borderColor='#007AFF'; this.style.boxShadow='0 12px 32px rgba(0,122,255,0.25)'" 
+       onmouseleave="this.style.transform='translateY(0)'; this.style.borderColor='rgba(0,122,255,0.2)'; this.style.boxShadow='none'">
+      
+      <!-- Бейдж "Рекомендуем" -->
+      <div style="position: absolute; top: 12px; right: 12px; background: linear-gradient(135deg, #007AFF, #5856D6); color: white; font-size: 9px; font-weight: 700; padding: 3px 8px; border-radius: 10px; text-transform: uppercase; letter-spacing: 0.5px;">
+        START HERE
       </div>
-      <div class="demo-link" onclick="quickAccess('mobile')">
-        <strong>📱 Мобильное</strong>
-        Для инженеров
+      
+      <!-- Иконка -->
+      <div style="width: 48px; height: 48px; background: linear-gradient(135deg, #007AFF, #5856D6); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; box-shadow: 0 4px 12px rgba(0,122,255,0.3);">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V8l8 5 8-5v10z"/></svg>
+      </div>
+      
+      <!-- Заголовок -->
+      <div style="font-size: 16px; font-weight: 800; color: #1D1D1F; margin-bottom: 4px;">🖥️ Админка</div>
+      <div style="font-size: 11px; color: #6E6E73; margin-bottom: 12px; line-height: 1.4;">
+        Полная система управления для CEO, менеджеров и аналитиков
+      </div>
+      
+      <!-- Фичи -->
+      <div style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px;">
+        <div style="font-size: 10px; color: #1D1D1F; display: flex; align-items: center; gap: 4px;">
+          <span style="color: #007AFF;">✓</span> 12 разделов с AI-аналитикой
+        </div>
+        <div style="font-size: 10px; color: #1D1D1F; display: flex; align-items: center; gap: 4px;">
+          <span style="color: #007AFF;">✓</span> Дашборд, Календарь, Сделки
+        </div>
+        <div style="font-size: 10px; color: #1D1D1F; display: flex; align-items: center; gap: 4px;">
+          <span style="color: #007AFF;">✓</span> IT-архитектура и отчёты
+        </div>
+      </div>
+      
+      <!-- Бейджи -->
+      <div style="display: flex; gap: 4px; flex-wrap: wrap;">
+        <span style="font-size: 9px; background: rgba(0,122,255,0.12); color: #0051D5; padding: 2px 6px; border-radius: 4px; font-weight: 600;">12 views</span>
+        <span style="font-size: 9px; background: rgba(48,209,88,0.12); color: #1B8C3D; padding: 2px 6px; border-radius: 4px; font-weight: 600;">AI</span>
+        <span style="font-size: 9px; background: rgba(191,90,242,0.12); color: #7D3BA8; padding: 2px 6px; border-radius: 4px; font-weight: 600;">Desktop</span>
+      </div>
+      
+      <!-- Кнопка -->
+      <div style="margin-top: 12px; background: linear-gradient(135deg, #007AFF, #5856D6); color: white; text-align: center; padding: 10px; border-radius: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.3px;">
+        Открыть админку →
       </div>
     </div>
+    
+    <!-- КАРТОЧКА: МОБИЛЬНОЕ -->
+    <div onclick="quickAccess('mobile')" style="
+      background: linear-gradient(135deg, #F5F7FA 0%, #E8EEF7 100%);
+      border: 2px solid rgba(191,90,242,0.2);
+      border-radius: 16px;
+      padding: 20px 16px;
+      cursor: pointer;
+      transition: all 0.25s;
+      position: relative;
+      overflow: hidden;
+    " onmouseenter="this.style.transform='translateY(-4px)'; this.style.borderColor='#BF5AF2'; this.style.boxShadow='0 12px 32px rgba(191,90,242,0.25)'" 
+       onmouseleave="this.style.transform='translateY(0)'; this.style.borderColor='rgba(191,90,242,0.2)'; this.style.boxShadow='none'">
+      
+      <!-- Иконка -->
+      <div style="width: 48px; height: 48px; background: linear-gradient(135deg, #BF5AF2, #5856D6); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; box-shadow: 0 4px 12px rgba(191,90,242,0.3);">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg>
+      </div>
+      
+      <!-- Заголовок -->
+      <div style="font-size: 16px; font-weight: 800; color: #1D1D1F; margin-bottom: 4px;">📱 Мобильное</div>
+      <div style="font-size: 11px; color: #6E6E73; margin-bottom: 12px; line-height: 1.4;">
+        Приложение для сервисных инженеров в поле
+      </div>
+      
+      <!-- Фичи -->
+      <div style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px;">
+        <div style="font-size: 10px; color: #1D1D1F; display: flex; align-items: center; gap: 4px;">
+          <span style="color: #BF5AF2;">✓</span> 5 экранов + Face ID
+        </div>
+        <div style="font-size: 10px; color: #1D1D1F; display: flex; align-items: center; gap: 4px;">
+          <span style="color: #BF5AF2;">✓</span> QR-сканер, фото, голос
+        </div>
+        <div style="font-size: 10px; color: #1D1D1F; display: flex; align-items: center; gap: 4px;">
+          <span style="color: #BF5AF2;">✓</span> Offline-режим
+        </div>
+      </div>
+      
+      <!-- Бейджи -->
+      <div style="display: flex; gap: 4px; flex-wrap: wrap;">
+        <span style="font-size: 9px; background: rgba(191,90,242,0.12); color: #7D3BA8; padding: 2px 6px; border-radius: 4px; font-weight: 600;">5 screens</span>
+        <span style="font-size: 9px; background: rgba(255,159,10,0.12); color: #B56E00; padding: 2px 6px; border-radius: 4px; font-weight: 600;">Offline</span>
+        <span style="font-size: 9px; background: rgba(48,209,88,0.12); color: #1B8C3D; padding: 2px 6px; border-radius: 4px; font-weight: 600;">iOS-style</span>
+      </div>
+      
+      <!-- Кнопка -->
+      <div style="margin-top: 12px; background: linear-gradient(135deg, #BF5AF2, #5856D6); color: white; text-align: center; padding: 10px; border-radius: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.3px;">
+        Открыть мобильное →
+      </div>
+    </div>
+    
+  </div>
+</div>
+
+<!-- ====== НОВЫЙ БЛОК: МАРШРУТ ДЛЯ ПАРТНЁРОВ ====== -->
+<div style="margin-top: 20px; padding: 16px; background: linear-gradient(135deg, rgba(0,122,255,0.05), rgba(191,90,242,0.05)); border-radius: 12px; border: 1px solid rgba(0,122,255,0.15);">
+  <div style="font-size: 12px; font-weight: 700; color: #1D1D1F; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+    <span>️</span> Маршрут для первого визита (5 мин)
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 6px;">
+    <div style="font-size: 11px; color: #1D1D1F; display: flex; align-items: flex-start; gap: 8px; line-height: 1.4;">
+      <span style="background: #007AFF; color: white; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; flex-shrink: 0;">1</span>
+      <span><b>Дашборд</b> — посмотрите KPI и AI-инсайты (главный экран)</span>
+    </div>
+    <div style="font-size: 11px; color: #1D1D1F; display: flex; align-items: flex-start; gap: 8px; line-height: 1.4;">
+      <span style="background: #007AFF; color: white; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; flex-shrink: 0;">2</span>
+      <span><b>Цифровой двойник</b> — live телеметрия + AI-прогноз отказа</span>
+    </div>
+    <div style="font-size: 11px; color: #1D1D1F; display: flex; align-items: flex-start; gap: 8px; line-height: 1.4;">
+      <span style="background: #007AFF; color: white; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; flex-shrink: 0;">3</span>
+      <span><b>AI-Калькулятор</b> — подвигайте what-if слайдер</span>
+    </div>
+    <div style="font-size: 11px; color: #1D1D1F; display: flex; align-items: flex-start; gap: 8px; line-height: 1.4;">
+      <span style="background: #BF5AF2; color: white; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; flex-shrink: 0;">4</span>
+      <span><b>IT Архитектура</b> — 5-слойная система + интеграции</span>
+    </div>
+    <div style="font-size: 11px; color: #1D1D1F; display: flex; align-items: flex-start; gap: 8px; line-height: 1.4;">
+      <span style="background: #BF5AF2; color: white; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; flex-shrink: 0;">5</span>
+      <span><b>Мобильное</b> — попробуйте QR-сканер и Face ID</span>
+    </div>
+  </div>
+</div>
+
+<!-- ====== НОВЫЙ БЛОК: ПОДСКАЗКИ ====== -->
+<div style="margin-top: 16px; padding: 12px 16px; background: #FFF9E6; border-radius: 10px; border-left: 3px solid #FFD60A; font-size: 11px; color: #1D1D1F; line-height: 1.5;">
+  <div style="font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 4px;">
+    💡 Быстрые подсказки
+  </div>
+  <div><b>⌘K</b> (Ctrl+K) — Command Palette для быстрого поиска</div>
+  <div><b>🌙</b> — иконка луны в хедере переключает Dark Mode</div>
+  <div><b>👤</b> — меняйте роли (CEO, Менеджер, Инженер) в хедере</div>
+  <div><b>✨</b> — AI-ассистент в правом нижнем углу</div>
+</div>
     
     <p class="hint">🔒 Защищённый доступ · Все действия логируются<br>⏱ Демо-сессия: 30 минут</p>
     
